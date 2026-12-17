@@ -91,3 +91,12 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - Asistente: `saldo_boveda` y `solicitar_retiro` (monto + cuenta opcional). Si no hay PIN, el asistente abre el formulario en vez de retirar. El reporte contable incluye el disponible de la bóveda.
 - Destino del retiro se muestra enmascarado (`••••••4567`) y siempre ligado a una cuenta registrada; nunca se piden claves ni tokens.
 - Todo es `localStorage` (demo): no hay backend ni custodia real de dinero.
+
+## App instalable (PWA)
+
+- `manifest.webmanifest`: nombre, `start_url` `/index.html`, `display: standalone`, tema `#1E40AF`, íconos 192/512 + maskable, atajos a tareas, cobros y admin.
+- `icons/` se genera por script (PNG RGBA dibujado a mano, sin dependencias); si cambias el logo, regenera los cuatro tamaños.
+- `sw.js` cachea el shell (`resuelveya-v1`). Estrategia: navegación *network-first* con respaldo en caché, estáticos *stale-while-revalidate*, y **nunca** toca `/api/*`. Sube `CACHE` al cambiar el shell.
+- `pwa.js` registra el service worker, captura `beforeinstallprompt` y muestra `#btn-install-app`; en iOS (o sin prompt) muestra `#install-hint` con las instrucciones de "Añadir a pantalla de inicio".
+- `server.py` declara `.webmanifest` como `application/manifest+json` y lo marca `no-store`; sin ese MIME el navegador rechaza el manifest.
+- Publicar: con esto la app se instala desde el navegador sin Play Console, sin cuota y sin los 12 testers.

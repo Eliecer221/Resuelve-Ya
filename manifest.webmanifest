@@ -1,0 +1,53 @@
+{
+  "id": "/",
+  "name": "ResuelveYa — Tareas en Venezuela",
+  "short_name": "ResuelveYa",
+  "description": "Publica tareas, recibe ofertas y cobra por Pago Móvil, transferencia, Zelle o USDT.",
+  "lang": "es-VE",
+  "dir": "ltr",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1E40AF",
+  "categories": ["business", "productivity", "shopping"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorar tareas",
+      "short_name": "Tareas",
+      "url": "/index.html#explorar"
+    },
+    {
+      "name": "Mis cuentas de cobro",
+      "short_name": "Cobros",
+      "url": "/payments.html"
+    },
+    {
+      "name": "Panel admin",
+      "short_name": "Admin",
+      "url": "/admin.html"
+    }
+  ]
+}

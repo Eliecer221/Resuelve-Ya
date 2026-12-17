@@ -115,11 +115,17 @@ def ollama_chat(payload):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        ".webmanifest": "application/manifest+json",
+        ".js": "text/javascript",
+    }
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
     def end_headers(self):
-        if self.path.endswith((".html", ".js", ".css")) or self.path == "/":
+        if self.path.endswith((".html", ".js", ".css", ".webmanifest")) or self.path == "/":
             self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
