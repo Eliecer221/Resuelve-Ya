@@ -114,6 +114,8 @@ const state = {
   saved: new Set(),
   offerOpen: false,
   tasks: [...TASKS],
+  rate: 939.9151,
+  rateDate: '2026-12-17',
 };
 
 const els = {
@@ -151,6 +153,19 @@ const formatTime = (minutes) => {
 
 const formatBudget = (task) => `$${task.budgetMin}–${task.budgetMax}`;
 
+const formatBsNumber = (usd) =>
+  new Intl.NumberFormat('es-VE', { maximumFractionDigits: 0 }).format(Math.round(usd * state.rate));
+
+const formatBs = (usd) => `Bs. ${formatBsNumber(usd)}`;
+
+const formatRate = () =>
+  new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(state.rate);
+
+const formatRateDate = () => {
+  const [year, month, day] = state.rateDate.slice(0, 10).split('-');
+  return `${day}/${month}/${year}`;
+};
+
 const initials = (name) =>
   name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 
@@ -184,7 +199,10 @@ const cardTemplate = (task) => {
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">${style.icon}</span>
           <span>${escapeHtml(task.category)}</span>
         </span>
-        <span class="font-mono text-mono-md text-light-on-surface whitespace-nowrap">${formatBudget(task)}<span class="font-label text-label-sm text-light-on-surface-variant"> USD</span></span>
+        <span class="flex flex-col items-end text-right">
+          <span class="font-mono text-mono-md text-light-on-surface whitespace-nowrap">${formatBudget(task)}<span class="font-label text-label-sm text-light-on-surface-variant"> USD</span></span>
+          <span class="font-mono text-[11px] leading-4 text-light-on-surface-variant whitespace-nowrap">${formatBs(task.budgetMin)}–${formatBsNumber(task.budgetMax)}</span>
+        </span>
       </div>
 
       <h3 class="font-title text-title-lg text-light-on-surface leading-snug line-clamp-2">${escapeHtml(task.title)}</h3>
@@ -258,6 +276,7 @@ const detailTemplate = (task) => {
         <div class="flex flex-col">
           <span class="font-label text-label-md text-light-on-surface-variant">Presupuesto sugerido</span>
           <span class="font-mono text-mono-lg text-light-on-surface">${formatBudget(task)} <span class="font-label text-label-md text-light-on-surface-variant">USD</span></span>
+          <span class="font-body text-body-md text-light-on-surface-variant">≈ ${formatBs(task.budgetMin)} – ${formatBsNumber(task.budgetMax)}</span>
         </div>
         <span class="inline-flex items-center gap-gutter-xs font-label text-label-md ${task.offers <= 2 ? 'text-light-tertiary' : 'text-light-on-surface-variant'}">
           <span class="material-symbols-outlined text-[15px]" aria-hidden="true">local_offer</span>
@@ -267,6 +286,9 @@ const detailTemplate = (task) => {
       <div class="flex flex-wrap items-center gap-gutter-xs">
         ${task.payments.map((payment) => `<span class="px-gutter-sm py-[2px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">${escapeHtml(payment)}</span>`).join('')}
       </div>
+      <p class="font-label text-label-sm text-light-on-surface-variant border-t border-light-outline-variant/60 pt-gutter-xs">
+        Tasa BCV ${formatRateDate()}: ${formatRate()} Bs. por USD
+      </p>
     </div>
 
     <div class="flex flex-wrap gap-gutter-xs">
@@ -278,6 +300,7 @@ const detailTemplate = (task) => {
         <div class="flex flex-col gap-gutter-xs">
           <label for="offer-amount" class="font-label text-label-md text-light-on-surface">Tu oferta (USD)</label>
           <input id="offer-amount" name="amount" type="number" min="1" step="1" required placeholder="${task.budgetMin}" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          <span id="offer-bs" class="font-body text-body-md text-light-on-surface-variant">≈ Bs. 0</span>
         </div>
         <label for="offer-message" class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-md text-light-on-surface">Mensaje para el cliente</span>
@@ -346,6 +369,7 @@ const render = () => {
     : `No hay tareas activas en ${place}`;
 
   els.detail.innerHTML = detailTemplate(selectedTask());
+  document.getElementById('bcv-rate-text').textContent = `BCV: Bs. ${formatRate()}`;
   renderCategories();
 };
 
@@ -356,11 +380,22 @@ const showToast = (message) => {
   showToast.timer = setTimeout(() => { els.toast.hidden = true; }, 3200);
 };
 
+const updateModalBsHint = () => {
+  const hint = document.getElementById('modal-bs-hint');
+  const data = new FormData(els.form);
+  const min = Number(data.get('budgetMin'));
+  const max = Number(data.get('budgetMax'));
+  hint.textContent = min || max
+    ? `≈ ${min ? formatBs(min) : '—'} – ${max ? formatBsNumber(max) : '—'} · Tasa BCV ${formatRate()} Bs./USD`
+    : `Referencia BCV: ${formatRate()} Bs. por USD (${formatRateDate()})`;
+};
+
 const openModal = () => {
   els.modal.hidden = false;
   document.body.classList.add('overflow-hidden');
   els.formError.hidden = true;
   els.form.reset();
+  updateModalBsHint();
   document.querySelector('#post-task-form input[name="title"]').focus();
 };
 
@@ -461,6 +496,12 @@ els.detail.addEventListener('click', (event) => {
   }
 });
 
+els.detail.addEventListener('input', (event) => {
+  if (event.target.id !== 'offer-amount') return;
+  const amount = Number(event.target.value) || 0;
+  document.getElementById('offer-bs').textContent = `≈ ${formatBs(amount)}`;
+});
+
 els.detail.addEventListener('submit', (event) => {
   if (event.target.id !== 'offer-form') return;
   event.preventDefault();
@@ -477,7 +518,7 @@ els.detail.addEventListener('submit', (event) => {
   task.offers += 1;
   state.offerOpen = false;
   render();
-  showToast(`Oferta de $${amount} USD enviada a ${task.client.name.split(' ')[0]}.`);
+  showToast(`Oferta de $${amount} USD (${formatBs(amount)}) enviada a ${task.client.name.split(' ')[0]}.`);
 });
 
 document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
@@ -516,6 +557,10 @@ document.addEventListener('keydown', (event) => {
     state.offerOpen = false;
     render();
   }
+});
+
+els.form.addEventListener('input', (event) => {
+  if (event.target.name === 'budgetMin' || event.target.name === 'budgetMax') updateModalBsHint();
 });
 
 els.form.addEventListener('submit', (event) => {
@@ -570,4 +615,21 @@ els.form.addEventListener('submit', (event) => {
   showToast('Tu tarea fue publicada. Ya puedes recibir ofertas.');
 });
 
+const loadBcvRate = async () => {
+  try {
+    const response = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!(Number(data.promedio) > 0)) return;
+    state.rate = Number(data.promedio);
+    state.rateDate = data.fechaActualizacion || state.rateDate;
+    if (!state.offerOpen) render();
+    updateModalBsHint();
+  } catch {
+    // API unreachable: keep the bundled BCV rate
+  }
+};
+
 render();
+loadBcvRate();
+setInterval(loadBcvRate, 6 * 60 * 60 * 1000);

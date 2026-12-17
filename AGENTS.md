@@ -18,6 +18,7 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 ## Conventions
 
 - All copy is Spanish (Venezuela), sentence case. Use "tarea", "resolver", "oferta", "presupuesto".
-- Amounts render in USD with the Roboto Mono font.
+- Amounts render in USD with the Roboto Mono font; every USD amount also shows its bolívar reference.
+- Bolívar values use the official BCV rate: `loadBcvRate()` fetches `ve.dolarapi.com/v1/dolares/oficial` on load and every 6 hours, falling back to the bundled rate in `state.rate` when the API is unreachable. Format with `formatBs()` (es-VE thousands) and `formatRate()` (2 decimals).
 - Colors/spacing come from the token scale in `index.html` (`light-*`, `gutter-*`, `rounded-DEFAULT` = 10px); avoid raw hex values except for the selected-card state.
 - Interactions are wired through `render()` in `app.js`; state lives in the single `state` object.
