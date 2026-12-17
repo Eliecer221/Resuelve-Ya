@@ -49,6 +49,15 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - No hay registro con contraseña todavía: cuando se implemente, reutiliza el bloque de aceptación del modal de publicación.
 - Si cambian los datos societarios, actualiza las cuatro páginas y la fecha de vigencia.
 
+## Asistente: memoria y proveedor
+
+- Servir con `python3 server.py` (no `python3 -m http.server`): además de los archivos estáticos expone `GET /api/health` y `POST /api/assistant`, que hace de proxy hacia Ollama.
+- La clave de Ollama vive solo en el entorno del servidor. Nombres aceptados: `OLLAMA_API_KEY`, `MULTY_OLLAMA_API_KEY`, `MULTY_API_KEY`, `OLLAMA_CLOUD_API_KEY`, `OLLAMA_KEY`. Opcionales: `OLLAMA_BASE_URL` (por defecto `https://ollama.com`) y `OLLAMA_MODEL` (por defecto `llama3.2`).
+- Nunca mover la clave al navegador: `admin.js` solo llama a `/api/assistant`. El proxy limita a 30 solicitudes por IP cada 10 minutos y recorta mensajes largos.
+- Sin clave el proxy responde 503 y el copiloto cae al motor local de comandos; la UI lo indica en Ajustes.
+- Memoria en `Store.getMemory()` (`memory.facts` y `memory.chat`, localStorage): los hechos se guardan con “recuerda que …”, se recuperan por coincidencia de palabras y se inyectan en el prompt del sistema; el historial se restaura al recargar. Se administra desde el botón 🧠 del panel y con “olvida …”.
+- Proveedores en Ajustes: `auto`, `server` (Ollama), `openai` (clave propia en localStorage) y `local`. `resolveProvider()` decide y `setModeLabel()` muestra el estado con el número de recuerdos.
+
 ## Tabulador y métodos de pago
 
 - Comisión por tramos (`DEFAULT_PRICING.tiers` en `store.js`): hasta $50 → 12%, hasta $150 → 15%, hasta $400 → 17%, resto → 20%. El tramo abierto (`upTo: null`) define la comisión máxima.

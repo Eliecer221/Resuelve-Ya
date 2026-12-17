@@ -83,7 +83,12 @@
     },
     getAiSettings() {
       const saved = read().ai || {};
-      return { apiKey: saved.apiKey || '', model: saved.model || 'gpt-4o-mini' };
+      return {
+        apiKey: saved.apiKey || '',
+        model: saved.model || 'gpt-4o-mini',
+        provider: saved.provider || 'auto',
+        serverModel: saved.serverModel || '',
+      };
     },
     saveAiSettings(settings) {
       write({ ai: settings });
@@ -148,6 +153,40 @@
         resolverPayout: value - commission,
         clientTotal: value + clientFee + iva + igtf,
       };
+    },
+    getMemory() {
+      const saved = read().memory || {};
+      return {
+        facts: Array.isArray(saved.facts) ? saved.facts : [],
+        chat: Array.isArray(saved.chat) ? saved.chat : [],
+      };
+    },
+    saveMemory(memory) {
+      write({
+        memory: {
+          facts: (memory.facts || []).slice(-60),
+          chat: (memory.chat || []).slice(-60),
+        },
+      });
+    },
+    addFact(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return null;
+      const memory = this.getMemory();
+      if (memory.facts.some((fact) => fact.text.toLowerCase() === clean.toLowerCase())) return null;
+      const fact = { id: `f-${Date.now()}`, text: clean, createdAt: new Date().toISOString() };
+      memory.facts = [...memory.facts, fact].slice(-60);
+      this.saveMemory(memory);
+      return fact;
+    },
+    removeFact(id) {
+      const memory = this.getMemory();
+      memory.facts = memory.facts.filter((fact) => fact.id !== id);
+      this.saveMemory(memory);
+      return memory.facts;
+    },
+    clearMemory() {
+      this.saveMemory({ facts: [], chat: [] });
     },
     nextPaymentId(ledger) {
       const highest = (ledger || []).reduce((best, entry) => {

@@ -2,6 +2,8 @@ const CATEGORIES = Object.keys(window.CATEGORY_STYLES);
 const CITIES = ['Caracas', 'Valencia', 'Maracaibo', 'Remoto'];
 const STORAGE_KEY = 'resuelveya.state.v1';
 
+const storedMemory = window.Store.getMemory();
+
 const state = {
   tasks: window.Store.getTasks(),
   rate: window.Store.getRate(),
@@ -10,7 +12,9 @@ const state = {
   ledger: window.Store.getLedger(),
   admin: window.Store.getAdmin(),
   search: '',
-  chat: [],
+  chat: storedMemory.chat.slice(),
+  memory: storedMemory,
+  server: { configured: false, model: '', baseUrl: '' },
   busy: false,
 };
 
@@ -33,6 +37,12 @@ const els = {
   aiModal: document.getElementById('ai-modal'),
   aiForm: document.getElementById('ai-form'),
   aiMode: document.getElementById('ai-mode'),
+  aiServerStatus: document.getElementById('ai-server-status'),
+  memoryBtn: document.getElementById('memory-btn'),
+  memoryCount: document.getElementById('memory-count'),
+  memoryModal: document.getElementById('memory-modal'),
+  memoryList: document.getElementById('memory-list'),
+  memorySummary: document.getElementById('memory-summary'),
   chatLog: document.getElementById('chat-log'),
   chatForm: document.getElementById('chat-form'),
   chatInput: document.getElementById('chat-input'),
@@ -782,6 +792,15 @@ const runTool = (name, args = {}) => {
     };
   }
 
+  if (name === 'recordar') {
+    const fact = window.Store.addFact(args.texto);
+    setModeLabel();
+    return {
+      ok: Boolean(fact),
+      message: fact ? `Recordado: ${fact.text}` : 'Ese dato ya estaba en memoria.',
+    };
+  }
+
   if (name === 'metodos_pago') {
     const methods = window.Store.getPaymentMethods().filter((method) => method.enabled);
     return {
@@ -939,6 +958,20 @@ const TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'recordar',
+      description: 'Guarda un dato permanente en la memoria del asistente: preferencias, acuerdos o datos de la cuenta.',
+      parameters: {
+        type: 'object',
+        properties: {
+          texto: { type: 'string', description: 'Dato a recordar, redactado de forma autosuficiente' },
+        },
+        required: ['texto'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'metodos_pago',
       description: 'Lista los métodos de pago activos configurados para Venezuela.',
       parameters: { type: 'object', properties: {} },
@@ -1018,6 +1051,38 @@ const matchTask = (text) => {
 const localBrain = (text) => {
   const t = normalize(text);
   const numbers = extractNumbers(t);
+
+  const remember = text.match(/^\s*recuerda(?: que)?\s+(.+)$/i);
+  if (remember) {
+    const fact = window.Store.addFact(remember[1]);
+    setModeLabel();
+    return fact ? `Lo recordaré: “${fact.text}”.` : 'Eso ya estaba en mi memoria.';
+  }
+
+  if (/^\s*olvida\s+(?:todo|la memoria)\s*$/i.test(text)) {
+    window.Store.clearMemory();
+    state.chat = [];
+    state.memory = { facts: [], chat: [] };
+    setModeLabel();
+    return 'Memoria borrada. Empezamos de cero.';
+  }
+
+  const forget = text.match(/^\s*olvida(?: el recuerdo)?\s+(.+)$/i);
+  if (forget) {
+    const needle = forget[1].toLowerCase();
+    const match = window.Store.getMemory().facts.find((fact) => fact.text.toLowerCase().includes(needle));
+    if (!match) return `No encontré un recuerdo con “${forget[1]}”.`;
+    window.Store.removeFact(match.id);
+    setModeLabel();
+    return `Olvidé: “${match.text}”.`;
+  }
+
+  if (/\b(que recuerdas|mis recuerdos|tu memoria|memoria|recuerdos)\b/.test(t)) {
+    const facts = window.Store.getMemory().facts;
+    return facts.length
+      ? `Recuerdo ${facts.length} ${facts.length === 1 ? 'dato' : 'datos'}:\n${facts.map((fact) => `• ${fact.text}`).join('\n')}`
+      : 'Todavía no tengo recuerdos guardados. Dime “recuerda que …”.';
+  }
 
   if (/\b(metodos? de pago|formas? de pago|como pagan|pago movil|zelle|usdt)\b/.test(t)) {
     return runTool('metodos_pago', {}).message;
@@ -1171,18 +1236,121 @@ const setBusy = (busy) => {
   els.chatInput.placeholder = busy ? 'El copiloto está trabajando…' : 'Ej: publica una tarea de limpieza en Caracas por $70';
 };
 
+const persistChat = () => {
+  window.Store.saveMemory({ facts: window.Store.getMemory().facts, chat: state.chat.slice(-60) });
+  state.memory = window.Store.getMemory();
+  renderMemoryBadge();
+};
+
+const renderMemoryBadge = () => {
+  if (!els.memoryCount) return;
+  els.memoryCount.textContent = String(window.Store.getMemory().facts.length);
+};
+
+const renderMemoryModal = () => {
+  const memory = window.Store.getMemory();
+  els.memorySummary.textContent = `${memory.facts.length} ${memory.facts.length === 1 ? 'recuerdo guardado' : 'recuerdos guardados'} · ${memory.chat.length} mensajes en el historial`;
+  els.memoryList.innerHTML = memory.facts.length
+    ? memory.facts.slice().reverse().map((fact) => `
+      <div class="flex items-start justify-between gap-gutter-sm rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs">
+        <p class="font-body text-body-md text-light-on-surface">${esc(fact.text)}</p>
+        <button type="button" data-forget="${fact.id}" aria-label="Olvidar este recuerdo" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+        </button>
+      </div>`).join('')
+    : '<p class="font-body text-body-md text-light-on-surface-variant">Todavía no hay recuerdos. Dile al asistente “recuerda que …”.</p>';
+};
+
+const memoryFactsFor = (text) => {
+  const facts = window.Store.getMemory().facts;
+  if (!facts.length) return [];
+  const words = text.toLowerCase().split(/[^a-záéíóúñ0-9]+/).filter((word) => word.length > 3);
+  const scored = facts.map((fact) => {
+    const haystack = fact.text.toLowerCase();
+    return { fact, score: words.reduce((sum, word) => sum + (haystack.includes(word) ? 1 : 0), 0) };
+  });
+  const relevant = scored.filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((item) => item.fact);
+  return (relevant.length ? relevant : facts.slice(-8)).slice(0, 8);
+};
+
+const systemPrompt = (text) => {
+  const facts = memoryFactsFor(text);
+  if (!facts.length) return SYSTEM_PROMPT;
+  return `${SYSTEM_PROMPT}\n\nMemoria de la cuenta (datos que el administrador pidió recordar):\n${facts.map((fact) => `- ${fact.text}`).join('\n')}`;
+};
+
+const historyMessages = () => state.chat
+  .filter((message) => message.role === 'user' || message.role === 'assistant')
+  .slice(-12)
+  .map(({ role, content }) => ({ role, content }));
+
+const resolveProvider = () => {
+  const { provider, apiKey } = window.Store.getAiSettings();
+  if (provider === 'local') return 'local';
+  if (provider === 'openai') return apiKey ? 'openai' : 'local';
+  if (provider === 'server') return state.server.configured ? 'server' : 'local';
+  if (state.server.configured) return 'server';
+  return apiKey ? 'openai' : 'local';
+};
+
 const setModeLabel = () => {
-  const { apiKey, model } = window.Store.getAiSettings();
-  els.aiMode.textContent = apiKey ? `IA conectada · ${model}` : 'Administración y contaduría · modo local';
+  const { model } = window.Store.getAiSettings();
+  const provider = resolveProvider();
+  const facts = window.Store.getMemory().facts.length;
+  const label = provider === 'server'
+    ? `Ollama · ${model || state.server.model || 'modelo del servidor'}`
+    : provider === 'openai'
+      ? `IA conectada · ${model}`
+      : 'Administración y contaduría · modo local';
+  els.aiMode.textContent = `${label} · ${facts} ${facts === 1 ? 'recuerdo' : 'recuerdos'}`;
+  renderMemoryBadge();
+};
+
+const checkServer = async () => {
+  try {
+    const response = await fetch('/api/health', { cache: 'no-store' });
+    if (!response.ok) throw new Error('sin servidor');
+    const data = await response.json();
+    state.server = {
+      configured: Boolean(data.configured),
+      model: data.model || '',
+      baseUrl: data.baseUrl || '',
+    };
+  } catch {
+    state.server = { configured: false, model: '', baseUrl: '' };
+  }
+  if (els.aiServerStatus) {
+    els.aiServerStatus.textContent = state.server.configured
+      ? `Servidor de IA disponible: ${state.server.baseUrl} · modelo ${state.server.model}.`
+      : 'El servidor de IA no está disponible todavía. El copiloto sigue funcionando con el motor local.';
+  }
+  setModeLabel();
+};
+
+const askServer = async (text) => {
+  const { serverModel } = window.Store.getAiSettings();
+  const response = await fetch('/api/assistant', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: serverModel || state.server.model || undefined,
+      messages: [
+        { role: 'system', content: systemPrompt(text) },
+        ...historyMessages(),
+        { role: 'user', content: text },
+      ],
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.reply) throw new Error(data.error || `el servidor respondió ${response.status}`);
+  return data.reply;
 };
 
 const askLLM = async (text) => {
   const { apiKey, model } = window.Store.getAiSettings();
-  const history = state.chat
-    .filter((message) => message.role === 'user' || message.role === 'assistant')
-    .slice(-8)
-    .map(({ role, content }) => ({ role, content }));
-  const messages = [{ role: 'system', content: SYSTEM_PROMPT }, ...history, { role: 'user', content: text }];
+  const messages = [{ role: 'system', content: systemPrompt(text) }, ...historyMessages(), { role: 'user', content: text }];
 
   for (let step = 0; step < 3; step += 1) {
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -1220,27 +1388,35 @@ const sendMessage = async (raw) => {
   if (!text || state.busy) return;
 
   state.chat.push({ role: 'user', content: text });
+  persistChat();
   renderChat();
   els.chatInput.value = '';
   setBusy(true);
 
-  const { apiKey } = window.Store.getAiSettings();
+  const provider = resolveProvider();
   let reply;
 
-  if (apiKey) {
+  if (provider === 'server') {
+    try {
+      reply = await askServer(text);
+    } catch (error) {
+      reply = `No pude contactar al servidor de IA (${error.message}). Respondo con el motor local:\n\n${localBrain(text)}`;
+    }
+  } else if (provider === 'openai') {
     try {
       reply = await askLLM(text);
     } catch (error) {
       reply = `No pude contactar al modelo (${error.message}). Respondo con el motor local:\n\n${localBrain(text)}`;
     }
   } else {
-    await delay(320);
+    await delay(200);
     reply = localBrain(text);
   }
 
   state.chat.push({ role: 'assistant', content: reply });
   setBusy(false);
   renderChat();
+  persistChat();
 };
 
 const SUGGESTIONS = [
@@ -1330,6 +1506,9 @@ document.getElementById('ai-settings-btn').addEventListener('click', () => {
   const settings = window.Store.getAiSettings();
   els.aiForm.elements.apiKey.value = settings.apiKey;
   els.aiForm.elements.model.value = settings.model;
+  els.aiForm.elements.provider.value = settings.provider;
+  els.aiForm.elements.serverModel.value = settings.serverModel;
+  checkServer();
   els.aiModal.hidden = false;
 });
 document.getElementById('ai-modal-close').addEventListener('click', () => { els.aiModal.hidden = true; });
@@ -1338,7 +1517,12 @@ els.aiModal.addEventListener('click', (event) => {
 });
 
 document.getElementById('ai-clear').addEventListener('click', () => {
-  window.Store.saveAiSettings({ apiKey: '', model: els.aiForm.elements.model.value });
+  window.Store.saveAiSettings({
+    apiKey: '',
+    model: els.aiForm.elements.model.value,
+    provider: 'local',
+    serverModel: els.aiForm.elements.serverModel.value.trim(),
+  });
   setModeLabel();
   els.aiModal.hidden = true;
   showToast('El copiloto vuelve al modo local.');
@@ -1349,12 +1533,43 @@ els.aiForm.addEventListener('submit', (event) => {
   window.Store.saveAiSettings({
     apiKey: els.aiForm.elements.apiKey.value.trim(),
     model: els.aiForm.elements.model.value,
+    provider: els.aiForm.elements.provider.value,
+    serverModel: els.aiForm.elements.serverModel.value.trim(),
   });
   setModeLabel();
   els.aiModal.hidden = true;
-  showToast(els.aiForm.elements.apiKey.value.trim() ? 'Copiloto conectado al modelo.' : 'Copiloto en modo local.');
+  const provider = resolveProvider();
+  showToast(provider === 'server'
+    ? 'Copiloto conectado al servidor Ollama.'
+    : provider === 'openai' ? 'Copiloto conectado a OpenAI.' : 'Copiloto en modo local.');
 });
 
+
+els.memoryBtn.addEventListener('click', () => {
+  renderMemoryModal();
+  els.memoryModal.hidden = false;
+});
+document.getElementById('memory-close').addEventListener('click', () => { els.memoryModal.hidden = true; });
+document.getElementById('memory-done').addEventListener('click', () => { els.memoryModal.hidden = true; });
+els.memoryModal.addEventListener('click', (event) => {
+  if (event.target === els.memoryModal) els.memoryModal.hidden = true;
+});
+els.memoryList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-forget]');
+  if (!button) return;
+  window.Store.removeFact(button.dataset.forget);
+  renderMemoryModal();
+  setModeLabel();
+});
+document.getElementById('memory-clear').addEventListener('click', () => {
+  if (!window.confirm('¿Vaciar la memoria y el historial del asistente?')) return;
+  window.Store.clearMemory();
+  state.chat = [];
+  state.memory = { facts: [], chat: [] };
+  renderMemoryModal();
+  renderChat();
+  setModeLabel();
+});
 
 /* ---------- Pricing & accounting events ---------- */
 
@@ -1464,13 +1679,16 @@ window.addEventListener('storage', (event) => {
   if (event.key === STORAGE_KEY) syncState();
 });
 
-state.chat.push({
-  role: 'assistant',
-  content: 'Hola. Soy el asistente de administración y contaduría de ResuelveYa. Gestiono tareas, precios, tasa BCV y el libro de pagos. ¿Qué revisamos hoy?',
-});
+if (!state.chat.length) {
+  state.chat.push({
+    role: 'assistant',
+    content: 'Hola. Soy el asistente de administración y contaduría de ResuelveYa. Gestiono tareas, precios, tasa BCV y el libro de pagos. Puedo recordar datos entre sesiones: dime “recuerda que …”. ¿Qué revisamos hoy?',
+  });
+}
 
 render();
 renderSuggestions();
 if (window.Store.getRate().source !== 'manual') refreshRateFromBcv(true);
 renderChat();
 setModeLabel();
+checkServer();

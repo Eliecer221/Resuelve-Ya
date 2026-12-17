@@ -453,9 +453,15 @@
                 <span id="ai-mode" class="font-label text-label-sm text-light-on-surface-variant">Administración y contaduría · modo local</span>
               </div>
             </div>
-            <button id="ai-settings-btn" type="button" aria-label="Configurar el copiloto" class="w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
-            </button>
+            <div class="flex items-center gap-gutter-xs">
+              <button id="memory-btn" type="button" aria-label="Ver la memoria del asistente" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-[3px] rounded-full border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">psychology</span>
+                <span id="memory-count">0</span>
+              </button>
+              <button id="ai-settings-btn" type="button" aria-label="Configurar el copiloto" class="w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+              </button>
+            </div>
           </div>
 
           <div id="chat-log" aria-live="polite" class="flex-1 overflow-y-auto p-gutter-md flex flex-col gap-gutter-sm"></div>
@@ -568,7 +574,21 @@
             <option value="gpt-4.1-mini">gpt-4.1-mini</option>
           </select>
         </label>
-        <p class="font-label text-label-sm text-light-on-surface-variant">La clave se guarda solo en este navegador (localStorage) y se usa únicamente para llamar al modelo.</p>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Proveedor</span>
+          <select name="provider" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            <option value="auto">Automático (servidor Ollama si está disponible)</option>
+            <option value="server">Servidor Ollama (clave guardada en el servidor)</option>
+            <option value="openai">OpenAI con mi clave</option>
+            <option value="local">Motor local (sin conexión)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface">Modelo del servidor Ollama</span>
+          <input name="serverModel" placeholder="llama3.2" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+        <p id="ai-server-status" class="font-label text-label-sm text-light-on-surface-variant">Comprobando el servidor de IA…</p>
+        <p class="font-label text-label-sm text-light-on-surface-variant">La clave de OpenAI se guarda solo en este navegador. La clave de Ollama vive en el servidor y nunca se envía al navegador.</p>
         <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
           <p class="font-label text-label-sm text-light-on-surface">Cuenta administradora</p>
           <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">eliecerdepablos@gmail.com · Administrador · Eliecer José Depablos Miquilena, C.I. V-12.256.618</p>
@@ -592,6 +612,25 @@
     </div>
   </div>
 
+  <div id="memory-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 flex items-center justify-center p-gutter-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="memory-title" class="w-full max-w-md max-h-[86vh] rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="memory-title" class="font-headline text-headline-md text-light-on-surface">Memoria del asistente</h2>
+          <p id="memory-summary" class="font-body text-body-md text-light-on-surface-variant">—</p>
+        </div>
+        <button id="memory-close" type="button" aria-label="Cerrar" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="memory-list" class="flex flex-col gap-gutter-xs overflow-y-auto max-h-[46vh]"></div>
+      <div class="flex justify-between gap-gutter-sm">
+        <button id="memory-clear" type="button" class="px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container">Vaciar memoria</button>
+        <button id="memory-done" type="button" class="px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-DEFAULT bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-gutter-md font-label text-label-lg shadow-2xl flex items-center gap-gutter-sm">
     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
     <span id="toast-message"></span>
@@ -609,8 +648,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261218"></script>
-  <script src="store.js?v=20261218"></script>
-  <script src="admin.js?v=20261218"></script>
+  <script src="data.js?v=20261219"></script>
+  <script src="store.js?v=20261219"></script>
+  <script src="admin.js?v=20261219"></script>
 </body>
 </html>
