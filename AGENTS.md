@@ -49,6 +49,16 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - No hay registro con contraseña todavía: cuando se implemente, reutiliza el bloque de aceptación del modal de publicación.
 - Si cambian los datos societarios, actualiza las cuatro páginas y la fecha de vigencia.
 
+## Tabulador y métodos de pago
+
+- Comisión por tramos (`DEFAULT_PRICING.tiers` en `store.js`): hasta $50 → 12%, hasta $150 → 15%, hasta $400 → 17%, resto → 20%. El tramo abierto (`upTo: null`) define la comisión máxima.
+- Referencias de mercado usadas para fijar el tabulador: freelance 10–20% (Upwork 10%, Workana ~15%, Fiverr 20%); delivery venezolano 20–25%. El panel permite editar tramos, así que cualquier ajuste posterior se hace sin tocar código.
+- `Store.feeBreakdown(monto, { method })` es la única fuente de cálculo: comisión según tramo, cargo al cliente (`clientFeePct`), IVA sobre comisiones, IGTF solo para Zelle/USDT/Binance, ganancia (`commission + clientFee`), payout del Resolver y total del cliente. La usan el marketplace, el admin y el asistente.
+- Al publicar, `app.js` guarda `task.fee` con el desglose y la tasa del momento. Las tareas antiguas sin `fee` se calculan al vuelo con `feeOf(task)`.
+- Contabilidad separa **devengado** (comisiones de publicaciones) de **cobrado** (pagos del libro). El IVA es pasivo, no ganancia.
+- Métodos de pago (`Store.getPaymentMethods()`): Pago Móvil, transferencia, Zelle, USDT TRC20, Binance Pay y efectivo, con moneda, nota y activación. Solo los activos se muestran en el marketplace.
+- Los datos de cuentas vienen vacíos a propósito: no inventar números de teléfono, cuentas ni wallets.
+
 ## Administración, precios y contabilidad
 
 - Administrador de la app: `eliecerdepablos@gmail.com` (Eliecer José Depablos Miquilena). Se define en `DEFAULT_ADMIN` de `store.js` y se muestra en la cabecera del panel y en Ajustes del asistente.

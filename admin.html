@@ -298,6 +298,10 @@
               <input id="pricing-igtf" name="igtfPct" type="number" min="0" max="10" step="0.5" class="w-24 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
             </label>
             <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Cargo al cliente (%)</span>
+              <input id="pricing-client-fee" name="clientFeePct" type="number" min="0" max="20" step="0.5" class="w-24 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-sm text-light-on-surface-variant">Mínimo por tarea (USD)</span>
               <input id="pricing-min" name="minBudget" type="number" min="1" step="1" class="w-28 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
             </label>
@@ -315,6 +319,21 @@
               Guardar tarifas
             </button>
           </form>
+
+          <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+              <div>
+                <p class="font-label text-label-md text-light-on-surface">Tabulador de comisión por tramo</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Referencia de mercado: freelance 10–20% (Upwork 10%, Workana ~15%, Fiverr 20%); delivery en Venezuela 20–25%.</p>
+              </div>
+              <button id="add-tier" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs min-h-[32px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+                Tramo
+              </button>
+            </div>
+            <div id="commission-tiers" class="flex flex-col gap-gutter-xs"></div>
+            <p class="font-label text-label-sm text-light-on-surface-variant">El último tramo aplica a montos superiores. Se guarda con “Guardar tarifas”.</p>
+          </div>
 
           <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
             <p class="font-label text-label-md text-light-on-surface">Ajuste masivo de presupuestos</p>
@@ -360,6 +379,21 @@
           </div>
         </section>
 
+        <section id="payment-methods" aria-labelledby="methods-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 id="methods-title" class="font-title text-title-lg text-light-on-surface">Métodos de pago</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Cuentas venezolanas y canales en divisa que verá el usuario al publicar y ofertar.</p>
+            </div>
+            <button id="add-method" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm min-h-[36px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              Añadir método
+            </button>
+          </div>
+          <div id="methods-list" class="flex flex-col gap-gutter-sm"></div>
+          <p class="font-label text-label-sm text-light-on-surface-variant">Completa los datos reales de cada cuenta antes de publicar la app. Los métodos desactivados no aparecen en el marketplace.</p>
+        </section>
+
         <section id="accounting" aria-labelledby="accounting-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
           <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
             <div>
@@ -372,7 +406,7 @@
             </button>
           </div>
 
-          <div id="accounting-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm"></div>
+          <div id="accounting-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-gutter-sm"></div>
 
           <form id="payment-form" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-wrap items-end gap-gutter-sm" novalidate>
             <label class="flex flex-col gap-gutter-xs min-w-[200px] flex-1">
@@ -575,8 +609,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261217"></script>
-  <script src="store.js?v=20261217"></script>
-  <script src="admin.js?v=20261217"></script>
+  <script src="data.js?v=20261218"></script>
+  <script src="store.js?v=20261218"></script>
+  <script src="admin.js?v=20261218"></script>
 </body>
 </html>

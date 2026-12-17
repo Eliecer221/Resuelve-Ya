@@ -10,11 +10,18 @@
     rif: 'J-29821056-7',
   };
   const DEFAULT_PRICING = {
-    commissionPct: 10,
+    commissionPct: 15,
+    clientFeePct: 5,
     ivaPct: 16,
     igtfPct: 3,
     minBudget: 15,
     rounding: 'none',
+    tiers: [
+      { upTo: 50, pct: 12 },
+      { upTo: 150, pct: 15 },
+      { upTo: 400, pct: 17 },
+      { upTo: null, pct: 20 },
+    ],
     categories: {
       'Hogar y reparaciones': { min: 25, max: 250 },
       'Fletes y mudanzas': { min: 40, max: 300 },
@@ -23,6 +30,14 @@
       'Clases y asesorías': { min: 15, max: 120 },
     },
   };
+  const DEFAULT_PAYMENT_METHODS = [
+    { id: 'pm', name: 'Pago Móvil', currency: 'Bs', enabled: true, note: 'Banco, teléfono y cédula/RIF del cobrador' },
+    { id: 'transfer', name: 'Transferencia bancaria', currency: 'Bs', enabled: true, note: 'Cuenta en bolívares a nombre de Enmanuel Comercializadora, C.A.' },
+    { id: 'zelle', name: 'Zelle', currency: 'USD', enabled: true, note: 'Correo asociado a la cuenta Zelle' },
+    { id: 'usdt', name: 'USDT (TRC20)', currency: 'USD', enabled: true, note: 'Dirección de wallet para cripto' },
+    { id: 'binance', name: 'Binance Pay', currency: 'USD', enabled: false, note: 'ID de Binance Pay' },
+    { id: 'cash', name: 'Efectivo', currency: 'USD/Bs', enabled: true, note: 'Se coordina entre Cliente y Resolver' },
+  ];
   const clone = (value) => JSON.parse(JSON.stringify(value));
 
   const read = () => {
@@ -96,6 +111,43 @@
     },
     saveLedger(ledger) {
       write({ ledger: clone(ledger) });
+    },
+    getPaymentMethods() {
+      const saved = read().paymentMethods;
+      return Array.isArray(saved) && saved.length ? saved : clone(DEFAULT_PAYMENT_METHODS);
+    },
+    savePaymentMethods(methods) {
+      write({ paymentMethods: clone(methods) });
+    },
+    commissionPctFor(amount) {
+      const pricing = this.getPricing();
+      const value = Math.max(0, Number(amount) || 0);
+      const tier = (pricing.tiers || []).find((item) => item.upTo === null || item.upTo === undefined || value <= Number(item.upTo));
+      return tier ? Number(tier.pct) : Number(pricing.commissionPct);
+    },
+    feeBreakdown(amount, options = {}) {
+      const pricing = this.getPricing();
+      const value = Math.max(0, Number(amount) || 0);
+      const pct = this.commissionPctFor(value);
+      const commission = (value * pct) / 100;
+      const clientFee = (value * Number(pricing.clientFeePct || 0)) / 100;
+      const iva = ((commission + clientFee) * Number(pricing.ivaPct || 0)) / 100;
+      const foreign = /zelle|usdt|binance|divisa/i.test(String(options.method || ''));
+      const igtf = foreign ? (value * Number(pricing.igtfPct || 0)) / 100 : 0;
+      return {
+        base: value,
+        commissionPct: pct,
+        clientFeePct: Number(pricing.clientFeePct || 0),
+        ivaPct: Number(pricing.ivaPct || 0),
+        igtfPct: Number(pricing.igtfPct || 0),
+        commission,
+        clientFee,
+        iva,
+        igtf,
+        adminEarning: commission + clientFee,
+        resolverPayout: value - commission,
+        clientTotal: value + clientFee + iva + igtf,
+      };
     },
     nextPaymentId(ledger) {
       const highest = (ledger || []).reduce((best, entry) => {

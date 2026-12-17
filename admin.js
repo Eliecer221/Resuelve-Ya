@@ -6,6 +6,7 @@ const state = {
   tasks: window.Store.getTasks(),
   rate: window.Store.getRate(),
   pricing: window.Store.getPricing(),
+  paymentMethods: window.Store.getPaymentMethods(),
   ledger: window.Store.getLedger(),
   admin: window.Store.getAdmin(),
   search: '',
@@ -43,10 +44,15 @@ const els = {
   pricingForm: document.getElementById('pricing-form'),
   pricingCommission: document.getElementById('pricing-commission'),
   pricingIva: document.getElementById('pricing-iva'),
+  pricingClientFee: document.getElementById('pricing-client-fee'),
   pricingIgtf: document.getElementById('pricing-igtf'),
   pricingMin: document.getElementById('pricing-min'),
   pricingRounding: document.getElementById('pricing-rounding'),
   categoryPrices: document.getElementById('category-prices'),
+  commissionTiers: document.getElementById('commission-tiers'),
+  addTier: document.getElementById('add-tier'),
+  methodsList: document.getElementById('methods-list'),
+  addMethod: document.getElementById('add-method'),
   adjustPct: document.getElementById('adjust-pct'),
   adjustScope: document.getElementById('adjust-scope'),
   adjustBtn: document.getElementById('apply-adjust'),
@@ -108,6 +114,7 @@ const syncState = () => {
   state.tasks = window.Store.getTasks();
   state.rate = window.Store.getRate();
   state.pricing = window.Store.getPricing();
+  state.paymentMethods = window.Store.getPaymentMethods();
   state.ledger = window.Store.getLedger();
   render();
 };
@@ -153,6 +160,7 @@ const rowTemplate = (task) => {
       <div class="text-right shrink-0">
         <div class="font-mono text-mono-md text-light-on-surface whitespace-nowrap">$${task.budgetMin}–${task.budgetMax} <span class="font-label text-label-sm text-light-on-surface-variant">USD</span></div>
         <div class="font-mono text-[11px] text-light-on-surface-variant whitespace-nowrap">Bs. ${bsNumber(task.budgetMin)}–${bsNumber(task.budgetMax)}</div>
+        <div class="font-mono text-[11px] text-light-tertiary whitespace-nowrap" title="Comisión + cargo al cliente">Ganancia ${money(feeOf(task).adminEarning)} · ${feeOf(task).commissionPct}%</div>
       </div>
       <div class="flex items-center gap-gutter-xs shrink-0">
         <button type="button" data-action="edit" data-id="${task.id}" aria-label="Editar ${esc(task.title)}" class="w-9 h-9 rounded-DEFAULT flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
@@ -194,6 +202,8 @@ const renderRate = () => {
 const money = (value) =>
   `$${new Intl.NumberFormat('es-VE', { maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
 
+const feeOf = (task) => task.fee || window.Store.feeBreakdown(task.budgetMax);
+
 const priceStep = () => ({ none: 0, '0.5': 0.5, '1': 1, '5': 5 }[state.pricing.rounding] || 0);
 
 const roundPrice = (value) => {
@@ -204,11 +214,19 @@ const roundPrice = (value) => {
 };
 
 const priceBreakdown = (amountUsd, method = 'Pago Móvil') => {
-  const amount = Math.max(0, Number(amountUsd) || 0);
-  const commission = (amount * state.pricing.commissionPct) / 100;
-  const iva = (commission * state.pricing.ivaPct) / 100;
-  const igtf = /zelle|usdt/i.test(method) ? (amount * state.pricing.igtfPct) / 100 : 0;
-  return { amount, commission, iva, igtf, total: amount + commission + iva + igtf, net: amount - commission };
+  const fee = window.Store.feeBreakdown(amountUsd, { method });
+  return {
+    amount: fee.base,
+    commissionPct: fee.commissionPct,
+    clientFeePct: fee.clientFeePct,
+    commission: fee.commission,
+    clientFee: fee.clientFee,
+    iva: fee.iva,
+    igtf: fee.igtf,
+    total: fee.clientTotal,
+    net: fee.resolverPayout,
+    adminEarning: fee.adminEarning,
+  };
 };
 
 const renderSimulator = () => {
@@ -216,9 +234,11 @@ const renderSimulator = () => {
   const rows = [
     ['Precio de la tarea', money(breakdown.amount)],
     ['Equivalente BCV', bs(breakdown.amount)],
-    [`Comisión ResuelveYa (${state.pricing.commissionPct}%)`, money(breakdown.commission)],
-    [`IVA (${state.pricing.ivaPct}% sobre la comisión)`, money(breakdown.iva)],
+    [`Comisión ResuelveYa (${breakdown.commissionPct}%)`, money(breakdown.commission)],
+    [`Cargo al cliente (${breakdown.clientFeePct}%)`, money(breakdown.clientFee)],
+    [`IVA (${state.pricing.ivaPct}% sobre comisiones)`, money(breakdown.iva)],
     ['Total al cliente', `${money(breakdown.total)} · ${bs(breakdown.total)}`],
+    ['Ganancia de ResuelveYa', money(breakdown.adminEarning)],
     ['Neto para el Resolver', money(breakdown.net)],
   ];
   els.simOutput.innerHTML = rows.map(([label, value]) => `
@@ -228,10 +248,41 @@ const renderSimulator = () => {
     </div>`).join('');
 };
 
+const tierRowHtml = (tier) => `
+  <div class="flex flex-wrap items-center gap-gutter-xs" data-tier-row>
+    <span class="font-label text-label-sm text-light-on-surface-variant">Hasta</span>
+    <input data-tier-upto type="number" min="1" step="1" value="${tier.upTo ?? ''}" placeholder="sin límite" aria-label="Tope del tramo en USD" class="w-24 rounded-sm border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1 font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+    <span class="font-label text-label-sm text-light-on-surface-variant">USD →</span>
+    <input data-tier-pct type="number" min="0" max="60" step="0.5" value="${tier.pct}" aria-label="Comisión del tramo en porcentaje" class="w-20 rounded-sm border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1 font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+    <span class="font-label text-label-sm text-light-on-surface-variant">%</span>
+    <button type="button" data-remove-tier aria-label="Eliminar tramo" class="w-7 h-7 rounded-DEFAULT inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+      <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+    </button>
+  </div>`;
+
+const methodRowHtml = (method) => `
+  <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs" data-method-row data-id="${esc(method.id)}">
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <input data-method-name value="${esc(method.name)}" aria-label="Nombre del método" class="flex-1 min-w-[160px] rounded-sm border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1 font-label text-label-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+      <select data-method-currency aria-label="Moneda" class="rounded-sm border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1 font-label text-label-sm focus:border-light-primary focus:outline-none">
+        ${['Bs', 'USD', 'USD/Bs'].map((currency) => `<option ${method.currency === currency ? 'selected' : ''}>${currency}</option>`).join('')}
+      </select>
+      <label class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant">
+        <input type="checkbox" data-method-enabled ${method.enabled ? 'checked' : ''} class="rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+        Activo
+      </label>
+      <button type="button" data-remove-method aria-label="Eliminar ${esc(method.name)}" class="w-8 h-8 rounded-DEFAULT inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+      </button>
+    </div>
+    <input data-method-note value="${esc(method.note)}" placeholder="Banco, teléfono, cédula/RIF o correo de la cuenta" aria-label="Datos de la cuenta" class="w-full rounded-sm border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1 font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+  </div>`;
+
 const renderPricing = () => {
   const pricing = state.pricing;
   els.pricingCommission.value = pricing.commissionPct;
   els.pricingIva.value = pricing.ivaPct;
+  els.pricingClientFee.value = pricing.clientFeePct;
   els.pricingIgtf.value = pricing.igtfPct;
   els.pricingMin.value = pricing.minBudget;
   els.pricingRounding.value = pricing.rounding;
@@ -248,8 +299,36 @@ const renderPricing = () => {
       </div>`;
   }).join('');
 
+  els.commissionTiers.innerHTML = (pricing.tiers || []).map(tierRowHtml).join('');
   renderSimulator();
 };
+
+const renderMethods = () => {
+  els.methodsList.innerHTML = state.paymentMethods.length
+    ? state.paymentMethods.map(methodRowHtml).join('')
+    : '<p class="font-body text-body-md text-light-on-surface-variant">No hay métodos configurados.</p>';
+};
+
+const readMethodsFromDom = () => [...els.methodsList.querySelectorAll('[data-method-row]')].map((row) => ({
+  id: row.dataset.id,
+  name: row.querySelector('[data-method-name]').value.trim() || 'Método',
+  currency: row.querySelector('[data-method-currency]').value,
+  enabled: row.querySelector('[data-method-enabled]').checked,
+  note: row.querySelector('[data-method-note]').value.trim(),
+}));
+
+const saveMethodsFromDom = () => {
+  state.paymentMethods = readMethodsFromDom();
+  window.Store.savePaymentMethods(state.paymentMethods);
+};
+
+const readTiersFromDom = () =>
+  [...els.commissionTiers.querySelectorAll('[data-tier-row]')]
+    .map((row) => ({
+      upTo: row.querySelector('[data-tier-upto]').value === '' ? null : Number(row.querySelector('[data-tier-upto]').value),
+      pct: Number(row.querySelector('[data-tier-pct]').value) || 0,
+    }))
+    .sort((a, b) => (a.upTo === null ? Infinity : a.upTo) - (b.upTo === null ? Infinity : b.upTo));
 
 const savePricingFromForm = (event) => {
   event.preventDefault();
@@ -258,9 +337,13 @@ const savePricingFromForm = (event) => {
     commissionPct: Math.min(60, Math.max(0, Number(els.pricingCommission.value) || 0)),
     ivaPct: Math.min(30, Math.max(0, Number(els.pricingIva.value) || 0)),
     igtfPct: Math.min(10, Math.max(0, Number(els.pricingIgtf.value) || 0)),
+    clientFeePct: Math.min(20, Math.max(0, Number(els.pricingClientFee.value) || 0)),
     minBudget: Math.max(1, Math.round(Number(els.pricingMin.value) || 1)),
     rounding: els.pricingRounding.value,
+    tiers: readTiersFromDom(),
   };
+  if (!next.tiers.length) next.tiers = [{ upTo: null, pct: next.commissionPct }];
+  next.commissionPct = next.tiers[next.tiers.length - 1].pct;
   state.pricing = next;
   window.Store.savePricing(next);
   renderPricing();
@@ -291,11 +374,12 @@ const ledgerTotals = () =>
   state.ledger.reduce((acc, entry) => {
     acc.amount += Number(entry.amountUsd) || 0;
     acc.commission += Number(entry.commissionUsd) || 0;
+    acc.earning += Number(entry.adminEarningUsd) || 0;
     acc.iva += Number(entry.ivaUsd) || 0;
     acc.igtf += Number(entry.igtfUsd) || 0;
     acc.count += 1;
     return acc;
-  }, { amount: 0, commission: 0, iva: 0, igtf: 0, count: 0 });
+  }, { amount: 0, commission: 0, earning: 0, iva: 0, igtf: 0, count: 0 });
 
 const renderPaymentTasks = () => {
   const current = els.paymentTask.value;
@@ -318,11 +402,14 @@ const addPayment = ({ taskId, amountUsd, method = 'Pago Móvil', date, concept }
     method,
     amountUsd: breakdown.amount,
     commissionUsd: breakdown.commission,
+    clientFeeUsd: breakdown.clientFee,
     ivaUsd: breakdown.iva,
     igtfUsd: breakdown.igtf,
     totalUsd: breakdown.total,
+    adminEarningUsd: breakdown.adminEarning,
     rate: state.rate.value,
-    commissionPct: state.pricing.commissionPct,
+    commissionPct: breakdown.commissionPct,
+    clientFeePct: breakdown.clientFeePct,
     ivaPct: state.pricing.ivaPct,
     igtfPct: state.pricing.igtfPct,
   };
@@ -342,6 +429,7 @@ const ledgerRow = (entry) => `
     <td class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">${esc(entry.method)}</td>
     <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.amountUsd)}</td>
     <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.commissionUsd)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.clientFeeUsd || 0)}</td>
     <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.ivaUsd)}</td>
     <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.igtfUsd)}</td>
     <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.totalUsd)}</td>
@@ -367,6 +455,7 @@ const renderLedger = () => {
           <th class="px-gutter-sm py-gutter-xs font-label text-label-sm">Método</th>
           <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Monto</th>
           <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Comisión</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Cargo</th>
           <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">IVA</th>
           <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">IGTF</th>
           <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Total</th>
@@ -380,11 +469,14 @@ const renderLedger = () => {
 const renderAccounting = () => {
   const totals = ledgerTotals();
   const average = totals.count ? totals.amount / totals.count : 0;
+  const accrued = state.tasks.reduce((sum, task) => sum + (Number(feeOf(task).adminEarning) || 0), 0);
+  const accruedIva = state.tasks.reduce((sum, task) => sum + (Number(feeOf(task).iva) || 0), 0);
   els.accountingKpis.innerHTML = [
-    kpiTemplate('Facturado', money(totals.amount), `${totals.count} ${totals.count === 1 ? 'pago registrado' : 'pagos registrados'}`),
-    kpiTemplate('Comisiones', money(totals.commission), `${state.pricing.commissionPct}% por tarea`),
-    kpiTemplate('IVA por pagar', money(totals.iva), `${state.pricing.ivaPct}% sobre la comisión`),
-    kpiTemplate('Ticket promedio', money(average), `IGTF acumulado ${money(totals.igtf)}`),
+    kpiTemplate('Devengado', money(accrued), `Comisión + cargo · ${state.tasks.length} publicaciones`),
+    kpiTemplate('Cobrado', money(totals.earning), `${totals.count} ${totals.count === 1 ? 'pago registrado' : 'pagos registrados'}`),
+    kpiTemplate('IVA por pagar', money(totals.iva + accruedIva), `${state.pricing.ivaPct}% sobre comisiones`),
+    kpiTemplate('Ticket promedio', money(average), `Facturado ${money(totals.amount)}`),
+    kpiTemplate('IGTF acumulado', money(totals.igtf), `Aplica a pagos en divisa`),
   ].join('');
   renderPaymentTasks();
   renderLedger();
@@ -392,12 +484,13 @@ const renderAccounting = () => {
 
 const exportLedgerCsv = () => {
   if (!state.ledger.length) return null;
-  const header = ['ID', 'Fecha', 'Tarea', 'Concepto', 'Metodo', 'Monto USD', 'Comision USD', 'IVA USD', 'IGTF USD', 'Total USD', 'Tasa BCV', 'Comision %', 'IVA %', 'IGTF %'];
+  const header = ['ID', 'Fecha', 'Tarea', 'Concepto', 'Metodo', 'Monto USD', 'Comision USD', 'Cargo cliente USD', 'IVA USD', 'IGTF USD', 'Ganancia USD', 'Total cliente USD', 'Tasa BCV', 'Comision %', 'Cargo %', 'IVA %', 'IGTF %'];
   const rows = state.ledger.map((entry) => [
     entry.id, entry.date, entry.taskId, entry.concept, entry.method,
-    entry.amountUsd, Number(entry.commissionUsd).toFixed(2), Number(entry.ivaUsd).toFixed(2),
-    Number(entry.igtfUsd).toFixed(2), Number(entry.totalUsd).toFixed(2), entry.rate,
-    entry.commissionPct, entry.ivaPct, entry.igtfPct,
+    entry.amountUsd, Number(entry.commissionUsd).toFixed(2), Number(entry.clientFeeUsd || 0).toFixed(2),
+    Number(entry.ivaUsd).toFixed(2), Number(entry.igtfUsd).toFixed(2),
+    Number(entry.adminEarningUsd || 0).toFixed(2), Number(entry.totalUsd).toFixed(2), entry.rate,
+    entry.commissionPct, entry.clientFeePct || 0, entry.ivaPct, entry.igtfPct,
   ]);
   const csv = [header, ...rows]
     .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
@@ -419,7 +512,7 @@ const accountingSummary = () => {
   if (!totals.count) {
     return `Todavía no hay pagos registrados. Con la comisión actual de ${state.pricing.commissionPct}% y IVA de ${state.pricing.ivaPct}%, una tarea de $100 deja $${(100 * state.pricing.commissionPct / 100).toFixed(2)} de comisión y $${(100 * state.pricing.commissionPct / 100 * state.pricing.ivaPct / 100).toFixed(2)} de IVA.`;
   }
-  return `Contabilidad (${totals.count} pagos): facturado ${money(totals.amount)} (${bs(totals.amount)}), comisiones ${money(totals.commission)}, IVA por pagar ${money(totals.iva)}, IGTF ${money(totals.igtf)}. Ticket promedio ${money(totals.amount / totals.count)}.`;
+  return `Contabilidad (${totals.count} pagos): facturado ${money(totals.amount)} (${bs(totals.amount)}), comisiones ${money(totals.commission)}, cargos al cliente ${money(totals.earning - totals.commission)}, ganancia ${money(totals.earning)}, IVA por pagar ${money(totals.iva)}, IGTF ${money(totals.igtf)}. Ticket promedio ${money(totals.amount / totals.count)}.`;
 };
 
 const render = () => {
@@ -428,6 +521,7 @@ const render = () => {
   renderTasks();
   renderRate();
   renderPricing();
+  renderMethods();
   renderAccounting();
 };
 
@@ -635,8 +729,13 @@ const runTool = (name, args = {}) => {
 
 
   if (name === 'configurar_tarifas') {
-    const next = { ...state.pricing };
-    if (Number(args.comision) >= 0) next.commissionPct = Math.min(60, Number(args.comision));
+    const next = { ...state.pricing, tiers: [...(state.pricing.tiers || [])] };
+    if (Number(args.comision) >= 0) {
+      next.commissionPct = Math.min(60, Number(args.comision));
+      const open = next.tiers.findIndex((tier) => tier.upTo === null || tier.upTo === undefined);
+      if (open >= 0) next.tiers[open] = { ...next.tiers[open], pct: next.commissionPct };
+    }
+    if (Number(args.cliente) >= 0) next.clientFeePct = Math.min(20, Number(args.cliente));
     if (Number(args.iva) >= 0) next.ivaPct = Math.min(30, Number(args.iva));
     if (Number(args.igtf) >= 0) next.igtfPct = Math.min(10, Number(args.igtf));
     if (Number(args.minimo) > 0) next.minBudget = Math.round(Number(args.minimo));
@@ -647,7 +746,7 @@ const runTool = (name, args = {}) => {
     renderAccounting();
     return {
       ok: true,
-      message: `Tarifas actualizadas: comisión ${next.commissionPct}%, IVA ${next.ivaPct}%, IGTF ${next.igtfPct}%, mínimo $${next.minBudget}, redondeo ${next.rounding === 'none' ? 'sin redondeo' : next.rounding + ' USD'}.`,
+      message: `Tarifas actualizadas: comisión máxima ${next.commissionPct}%, cargo al cliente ${next.clientFeePct}%, IVA ${next.ivaPct}%, IGTF ${next.igtfPct}%, mínimo $${next.minBudget}, redondeo ${next.rounding === 'none' ? 'sin redondeo' : next.rounding + ' USD'}.`,
       data: next,
     };
   }
@@ -680,6 +779,17 @@ const runTool = (name, args = {}) => {
       ok: true,
       message: `Pago ${entry.id} registrado: ${money(entry.amountUsd)} por “${entry.concept}” (${entry.method}). Comisión ${money(entry.commissionUsd)}, IVA ${money(entry.ivaUsd)}, IGTF ${money(entry.igtfUsd)}, total al cliente ${money(entry.totalUsd)}.`,
       data: entry,
+    };
+  }
+
+  if (name === 'metodos_pago') {
+    const methods = window.Store.getPaymentMethods().filter((method) => method.enabled);
+    return {
+      ok: true,
+      message: methods.length
+        ? `Métodos activos: ${methods.map((method) => `${method.name} (${method.currency})`).join(', ')}.`
+        : 'No hay métodos de pago activos. Añádelos en el panel de métodos de pago.',
+      data: methods,
     };
   }
 
@@ -784,7 +894,8 @@ const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
-          comision: { type: 'number', description: 'Comisión de servicio en porcentaje (0-60)' },
+          comision: { type: 'number', description: 'Comisión del tramo superior en porcentaje (0-60)' },
+          cliente: { type: 'number', description: 'Cargo de servicio al cliente en porcentaje (0-20)' },
           iva: { type: 'number', description: 'IVA sobre la comisión en porcentaje (0-30)' },
           igtf: { type: 'number', description: 'IGTF aplicado a pagos en divisa (0-10)' },
           minimo: { type: 'number', description: 'Presupuesto mínimo por tarea en USD' },
@@ -823,6 +934,14 @@ const TOOLS = [
         },
         required: ['monto'],
       },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'metodos_pago',
+      description: 'Lista los métodos de pago activos configurados para Venezuela.',
+      parameters: { type: 'object', properties: {} },
     },
   },
   {
@@ -900,6 +1019,10 @@ const localBrain = (text) => {
   const t = normalize(text);
   const numbers = extractNumbers(t);
 
+  if (/\b(metodos? de pago|formas? de pago|como pagan|pago movil|zelle|usdt)\b/.test(t)) {
+    return runTool('metodos_pago', {}).message;
+  }
+
   if (/\b(contabilidad|facturad|facturacion|balance|cierre|ingresos|cuanto hemos|reporte contable)\b/.test(t)) {
     return accountingSummary();
   }
@@ -930,10 +1053,12 @@ const localBrain = (text) => {
     const iva = t.match(/\biva\b[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
     const igtf = t.match(/igtf[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
     const minimum = t.match(/minimo[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
+    const clientFee = t.match(/cargo (?:al|del) cliente[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
     if (commission) args.comision = Number(commission[1].replace(',', '.'));
     if (iva) args.iva = Number(iva[1].replace(',', '.'));
     if (igtf) args.igtf = Number(igtf[1].replace(',', '.'));
     if (minimum) args.minimo = Number(minimum[1].replace(',', '.'));
+    if (clientFee) args.cliente = Number(clientFee[1].replace(',', '.'));
     if (Object.keys(args).length) return runTool('configurar_tarifas', args).message;
     return `Tarifas vigentes: comisión ${state.pricing.commissionPct}%, IVA ${state.pricing.ivaPct}%, IGTF ${state.pricing.igtfPct}%, mínimo $${state.pricing.minBudget}. Dime “comisión 12%” para cambiarla.`;
   }
@@ -1017,7 +1142,8 @@ Operas como administrador (eliecerdepablos@gmail.com) y puedes gestionar tareas,
 Usa las herramientas para ejecutar cambios; nunca inventes que algo se hizo.
 Cuando falte el id de una tarea, llama listar_tareas primero.
 Responde en español de Venezuela, breve y concreto, confirmando qué cambió y mostrando montos en USD y Bs.
-Tarifas vigentes: comisión ${state.pricing.commissionPct}%, IVA ${state.pricing.ivaPct}% sobre la comisión, IGTF ${state.pricing.igtfPct}% en divisas, mínimo $${state.pricing.minBudget} por tarea.
+Tarifas vigentes: comisión por tramos (máxima ${state.pricing.commissionPct}%), cargo al cliente ${state.pricing.clientFeePct}%, IVA ${state.pricing.ivaPct}% sobre las comisiones, IGTF ${state.pricing.igtfPct}% en divisas, mínimo $${state.pricing.minBudget} por tarea.
+Métodos de pago activos: ${window.Store.getPaymentMethods().filter((method) => method.enabled).map((method) => method.name).join(', ')}.
 La tasa actual es Bs. ${rateText()} por USD.`;
 
 const renderChat = () => {
@@ -1233,6 +1359,38 @@ els.aiForm.addEventListener('submit', (event) => {
 /* ---------- Pricing & accounting events ---------- */
 
 els.pricingForm.addEventListener('submit', savePricingFromForm);
+
+els.addTier.addEventListener('click', () => {
+  els.commissionTiers.insertAdjacentHTML('beforeend', tierRowHtml({ upTo: null, pct: 20 }));
+});
+
+els.commissionTiers.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-remove-tier]');
+  if (!button) return;
+  button.closest('[data-tier-row]').remove();
+});
+
+els.addMethod.addEventListener('click', () => {
+  state.paymentMethods.push({ id: `m-${Date.now()}`, name: 'Nuevo método', currency: 'Bs', enabled: true, note: '' });
+  window.Store.savePaymentMethods(state.paymentMethods);
+  renderMethods();
+  showToast('Método añadido. Completa los datos de la cuenta.');
+});
+
+els.methodsList.addEventListener('change', saveMethodsFromDom);
+els.methodsList.addEventListener('input', (event) => {
+  if (event.target.matches('[data-method-name], [data-method-note]')) saveMethodsFromDom();
+});
+
+els.methodsList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-remove-method]');
+  if (!button) return;
+  const row = button.closest('[data-method-row]');
+  state.paymentMethods = state.paymentMethods.filter((method) => method.id !== row.dataset.id);
+  window.Store.savePaymentMethods(state.paymentMethods);
+  renderMethods();
+  showToast('Método de pago eliminado');
+});
 els.simUsd.addEventListener('input', renderSimulator);
 
 els.adjustBtn.addEventListener('click', () => {

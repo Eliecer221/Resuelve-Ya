@@ -183,6 +183,10 @@ const detailTemplate = (task) => {
       <div class="flex flex-wrap items-center gap-gutter-xs">
         ${task.payments.map((payment) => `<span class="px-gutter-sm py-[2px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">${escapeHtml(payment)}</span>`).join('')}
       </div>
+      ${(() => {
+        const fee = task.fee || window.Store.feeBreakdown(task.budgetMax);
+        return `<p class="font-label text-label-sm text-light-on-surface-variant border-t border-light-outline-variant/60 pt-gutter-xs">Comisión de servicio ${fee.commissionPct}% (${moneyUsd(fee.commission)}) · cargo al cliente ${fee.clientFeePct}% · IVA ${moneyUsd(fee.iva)}</p>`;
+      })()}
       <p class="font-label text-label-sm text-light-on-surface-variant border-t border-light-outline-variant/60 pt-gutter-xs">
         ${state.rateSource === 'manual' ? 'Tasa aplicada' : 'Tasa BCV'} ${formatRateDate()}: ${formatRate()} Bs. por USD
       </p>
@@ -282,6 +286,46 @@ const showToast = (message) => {
   showToast.timer = setTimeout(() => { els.toast.hidden = true; }, 3200);
 };
 
+const moneyUsd = (value) =>
+  `$${new Intl.NumberFormat('es-VE', { maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
+
+const updateModalFee = () => {
+  const box = document.getElementById('modal-fee');
+  if (!box) return;
+  const data = new FormData(els.form);
+  const max = Number(data.get('budgetMax'));
+  if (!max) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const fee = window.Store.feeBreakdown(max);
+  box.hidden = false;
+  box.innerHTML = `
+    <p class="font-label text-label-md text-light-on-surface">Costo estimado de la publicación</p>
+    <div class="flex items-center justify-between gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
+      <span>Comisión de servicio (${fee.commissionPct}% · tramo del presupuesto)</span>
+      <span class="font-mono text-[13px] text-light-on-surface">${moneyUsd(fee.commission)}</span>
+    </div>
+    <div class="flex items-center justify-between gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
+      <span>Cargo de servicio al cliente (${fee.clientFeePct}%)</span>
+      <span class="font-mono text-[13px] text-light-on-surface">${moneyUsd(fee.clientFee)}</span>
+    </div>
+    <div class="flex items-center justify-between gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
+      <span>IVA (${fee.ivaPct}% sobre las comisiones)</span>
+      <span class="font-mono text-[13px] text-light-on-surface">${moneyUsd(fee.iva)}</span>
+    </div>
+    <div class="flex items-center justify-between gap-gutter-sm border-t border-light-outline-variant/60 pt-gutter-xs font-label text-label-md text-light-on-surface">
+      <span>Total estimado para el cliente</span>
+      <span class="font-mono text-[13px]">${moneyUsd(fee.clientTotal)} · ${formatBsNumber(fee.clientTotal)} Bs.</span>
+    </div>
+    <div class="flex items-center justify-between gap-gutter-sm font-label text-label-md text-light-tertiary">
+      <span>ResuelveYa recibe</span>
+      <span class="font-mono text-[13px]">${moneyUsd(fee.adminEarning)}</span>
+    </div>
+    <p class="font-label text-label-sm text-light-on-surface-variant">Se calcula sobre el presupuesto máximo y se confirma al registrar el pago.</p>`;
+};
+
 const updateModalBsHint = () => {
   const hint = document.getElementById('modal-bs-hint');
   const data = new FormData(els.form);
@@ -290,6 +334,7 @@ const updateModalBsHint = () => {
   hint.textContent = min || max
     ? `≈ ${min ? formatBs(min) : '—'} – ${max ? formatBsNumber(max) : '—'} · Tasa BCV ${formatRate()} Bs./USD`
     : `Referencia BCV: ${formatRate()} Bs. por USD (${formatRateDate()})`;
+  updateModalFee();
 };
 
 const openModal = () => {
@@ -298,6 +343,7 @@ const openModal = () => {
   els.formError.hidden = true;
   els.form.reset();
   updateModalBsHint();
+  updateModalFee();
   document.querySelector('#post-task-form input[name="title"]').focus();
 };
 
@@ -487,6 +533,9 @@ els.form.addEventListener('submit', (event) => {
     return;
   }
 
+  const fee = window.Store.feeBreakdown(budgetMax);
+  const enabledMethods = window.Store.getPaymentMethods().filter((method) => method.enabled);
+
   const task = {
     id: window.Store.nextTaskId(state.tasks),
     title,
@@ -501,7 +550,12 @@ els.form.addEventListener('submit', (event) => {
     description,
     client: { name: 'Tú', rating: 5.0, tasks: 1 },
     skills: [String(data.get('category')), 'Nueva'],
-    payments: ['Pago Móvil'],
+    payments: enabledMethods.length ? enabledMethods.map((method) => method.name) : ['Pago Móvil'],
+    fee: {
+      ...fee,
+      rate: state.rate.value,
+      date: state.rate.date,
+    },
   };
 
   state.tasks.unshift(task);
