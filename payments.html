@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de pagos — ResuelveYa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#1E40AF',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#DDE1FF',
+            'light-on-primary-container': '#001453',
+            'light-secondary': '#BE0037',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFDADA',
+            'light-on-secondary-container': '#40000C',
+            'light-tertiary': '#0F766E',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#CCFBF1',
+            'light-on-tertiary-container': '#134E4A',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#410002',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#191C1E',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#D8DADC',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F2F4F6',
+            'light-surface-container': '#ECEEF0',
+            'light-surface-container-high': '#E6E8EA',
+            'light-surface-container-highest': '#E0E3E5',
+            'light-on-surface': '#191C1E',
+            'light-surface-variant': '#E1E1F2',
+            'light-on-surface-variant': '#444653',
+            'light-outline': '#757684',
+            'light-outline-variant': '#C4C5D5',
+            'light-inverse-surface': '#2D3133',
+            'light-inverse-on-surface': '#EFF1F3',
+            'dark-primary': '#B8C4FF',
+            'dark-on-primary': '#002584',
+            'dark-primary-container': '#1E40AF',
+            'dark-on-primary-container': '#DDE1FF',
+            'dark-secondary': '#FFB3B6',
+            'dark-on-secondary': '#68001A',
+            'dark-secondary-container': '#920028',
+            'dark-on-secondary-container': '#FFDADA',
+            'dark-tertiary': '#5EEAD4',
+            'dark-on-tertiary': '#042F2E',
+            'dark-tertiary-container': '#115E59',
+            'dark-on-tertiary-container': '#CCFBF1',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#101415',
+            'dark-on-background': '#E0E3E5',
+            'dark-surface': '#101415',
+            'dark-surface-dim': '#101415',
+            'dark-surface-bright': '#363A3B',
+            'dark-surface-container-lowest': '#0B0F10',
+            'dark-surface-container-low': '#191C1E',
+            'dark-surface-container': '#1D2022',
+            'dark-surface-container-high': '#272A2C',
+            'dark-surface-container-highest': '#323537',
+            'dark-on-surface': '#E0E3E5',
+            'dark-surface-variant': '#444653',
+            'dark-on-surface-variant': '#C4C5D5',
+            'dark-outline': '#8E909F',
+            'dark-outline-variant': '#444653',
+            'dark-inverse-surface': '#E0E3E5',
+            'dark-inverse-on-surface': '#2D3133',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '10px',
+            'lg': '14px',
+            'xl': '18px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Sora"', 'sans-serif'],
+            'headline': ['"Sora"', 'sans-serif'],
+            'title': ['"Sora"', 'sans-serif'],
+            'body': ['"Source Sans 3"', 'sans-serif'],
+            'label': ['"Source Sans 3"', 'sans-serif'],
+            'mono': ['"Roboto Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'surface-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b-[1.5px] border-light-outline-variant">
+    <div class="max-w-[1120px] mx-auto px-page-margin h-[68px] flex items-center justify-between gap-gutter-md">
+      <a href="index.html" class="flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+        </span>
+        <span class="font-headline text-headline-md tracking-tight">ResuelveYa</span>
+      </a>
+      <nav class="flex items-center gap-gutter-md" aria-label="Navegación">
+        <a href="index.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Marketplace</a>
+        <a href="admin.html" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Panel admin</a>
+        <span class="font-label text-label-md text-light-primary border-b-2 border-light-primary py-gutter-xs">Portal de pagos</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1120px] w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+    <section class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-light-on-surface">Tus cuentas de cobro</h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant max-w-2xl">Registra dónde quieres recibir tus pagos. El cliente paga a ResuelveYa y nosotros te transferimos el neto por Pago Móvil, transferencia, Zelle o USDT.</p>
+      <p id="role-note" hidden class="font-label text-label-sm text-light-tertiary">Modo administración: las cuentas que registres aquí aparecerán como destino en la bóveda de ganancias.</p>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <section aria-labelledby="form-title" class="lg:col-span-7 rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">account_balance</span>
+          <h2 id="form-title" class="font-title text-title-lg text-light-on-surface">Registrar cuenta</h2>
+        </div>
+
+        <form id="account-form" class="flex flex-col gap-gutter-md" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <span class="font-label text-label-md text-light-on-surface">Titular de la cuenta</span>
+              <input name="owner" required maxlength="80" autocomplete="name" placeholder="Nombre y apellido o razón social" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Documento</span>
+              <div class="flex gap-gutter-xs">
+                <select name="docType" class="w-[92px] rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-sm font-label text-label-md focus:border-light-primary focus:outline-none">
+                  <option value="V">V</option>
+                  <option value="E">E</option>
+                  <option value="J">J</option>
+                </select>
+                <input name="docId" required inputmode="numeric" maxlength="10" placeholder="12345678" class="flex-1 min-w-0 rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:outline-none">
+              </div>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">¿Cómo quieres cobrar?</span>
+              <select name="kind" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:outline-none">
+                <option value="pago_movil">Pago Móvil</option>
+                <option value="transferencia">Transferencia bancaria</option>
+                <option value="zelle">Zelle</option>
+                <option value="usdt">USDT (TRC20)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs" data-for="bank">
+              <span class="font-label text-label-md text-light-on-surface">Banco</span>
+              <select name="bank" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:outline-none"></select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs" data-for="phone">
+              <span class="font-label text-label-md text-light-on-surface">Teléfono (Pago Móvil)</span>
+              <input name="phone" inputmode="tel" maxlength="12" placeholder="04141234567" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs" data-for="account">
+              <span class="font-label text-label-md text-light-on-surface">Número de cuenta (20 dígitos)</span>
+              <input name="accountNumber" inputmode="numeric" maxlength="20" placeholder="01340000000000000000" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs" data-for="accountType">
+              <span class="font-label text-label-md text-light-on-surface">Tipo de cuenta</span>
+              <select name="accountType" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:outline-none">
+                <option value="ahorro">Ahorro</option>
+                <option value="corriente">Corriente</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs" data-for="email">
+              <span class="font-label text-label-md text-light-on-surface">Correo de Zelle</span>
+              <input name="email" type="email" maxlength="80" placeholder="tucorreo@ejemplo.com" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs" data-for="wallet">
+              <span class="font-label text-label-md text-light-on-surface">Wallet USDT (TRC20)</span>
+              <input name="wallet" maxlength="64" placeholder="T..." class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-[13px] focus:border-light-primary focus:outline-none">
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+            <label class="inline-flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface">
+              <input name="isDefault" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary">
+              Usar como cuenta predeterminada
+            </label>
+            <span class="font-label text-label-sm text-light-on-surface-variant">Moneda: <strong id="currency-hint" class="font-mono text-mono-md text-light-on-surface">Bs</strong></span>
+          </div>
+
+          <p id="form-error" hidden role="alert" class="font-label text-label-md text-light-error"></p>
+
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+            Guardar cuenta
+          </button>
+        </form>
+      </section>
+
+      <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <section aria-labelledby="list-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-sm">
+          <h2 id="list-title" class="font-title text-title-lg text-light-on-surface">Cuentas registradas</h2>
+          <div id="account-list" class="flex flex-col gap-gutter-sm"></div>
+        </section>
+
+        <section class="rounded-DEFAULT border-[1.5px] border-light-warning-container bg-light-warning-container/40 p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-light-warning">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shield</span>
+            <span class="font-label text-label-md">Nunca pedimos claves</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant">ResuelveYa solo necesita el número de cuenta o teléfono para depositarte. No compartas claves de banca en línea, tokens ni códigos OTP con nadie.</p>
+        </section>
+
+        <section class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+          <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Demostración: estas cuentas se guardan solo en este navegador (localStorage). Al conectar el backend se almacenarán cifradas y verificadas.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="border-t-[1.5px] border-light-outline-variant bg-light-surface-container-lowest">
+    <div class="max-w-[1120px] mx-auto px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
+      <span>Operado por Enmanuel Comercializadora, C.A. · RIF J-29821056-7</span>
+      <span class="flex items-center gap-gutter-sm">
+        <a href="terms.html" class="underline hover:text-light-primary">Términos</a>
+        <a href="privacy.html" class="underline hover:text-light-primary">Privacidad</a>
+        <a href="mailto:enmanuelcomercializadora@gmail.com" class="underline hover:text-light-primary">Contacto</a>
+      </span>
+    </div>
+  </footer>
+
+  <div id="toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-DEFAULT bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-gutter-md font-label text-label-lg shadow-2xl flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="store.js?v=20261223"></script>
+  <script src="payments.js?v=20261223"></script>
+</body>
+</html>

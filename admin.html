@@ -194,6 +194,10 @@
           <span class="material-symbols-outlined text-[14px]" aria-hidden="true">currency_exchange</span>
           <span id="header-rate-text">BCV: Bs. —</span>
         </span>
+        <a href="payments.html?role=admin" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest font-label text-label-lg text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance</span>
+          <span class="hidden sm:inline">Portal de pagos</span>
+        </a>
         <a href="index.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest font-label text-label-lg text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
           <span class="hidden sm:inline">Ver marketplace</span>
@@ -392,6 +396,50 @@
           </div>
           <div id="methods-list" class="flex flex-col gap-gutter-sm"></div>
           <p class="font-label text-label-sm text-light-on-surface-variant">Completa los datos reales de cada cuenta antes de publicar la app. Los métodos desactivados no aparecen en el marketplace.</p>
+        </section>
+
+        <section id="vault" aria-labelledby="vault-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+            <div class="flex items-start gap-gutter-sm">
+              <span class="w-9 h-9 rounded-full bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+              </span>
+              <div>
+                <h2 id="vault-title" class="font-title text-title-lg text-light-on-surface">Bóveda de ganancias</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant max-w-xl">La comisión y el cargo al cliente de cada pago quedan retenidos aquí. Solo salen cuando confirmas el retiro con tu PIN hacia una cuenta verificada.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <a href="payments.html?role=admin" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm min-h-[36px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_card</span>
+                Registrar cuenta
+              </a>
+              <button id="vault-pin-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm min-h-[36px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pin</span>
+                <span id="vault-pin-label">Configurar PIN</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="vault-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm"></div>
+
+          <form id="vault-form" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-wrap items-end gap-gutter-sm" novalidate>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Monto a retirar (USD)</span>
+              <input id="vault-amount" type="number" min="1" step="0.01" placeholder="50" class="w-32 rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs min-w-[240px] flex-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Cuenta destino</span>
+              <select id="vault-destination" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></select>
+            </label>
+            <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-tertiary text-light-on-tertiary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-tertiary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">savings</span>
+              Solicitar retiro
+            </button>
+            <p id="vault-hint" class="basis-full font-label text-label-sm text-light-on-surface-variant"></p>
+          </form>
+
+          <div id="vault-movements" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant overflow-x-auto"></div>
         </section>
 
         <section id="accounting" aria-labelledby="accounting-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
@@ -631,6 +679,37 @@
     </div>
   </div>
 
+  <div id="pin-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 flex items-center justify-center p-gutter-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="pin-title" class="w-full max-w-sm rounded-DEFAULT bg-light-surface-container-lowest border-[1.5px] border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-start justify-between gap-gutter-sm">
+        <div>
+          <h2 id="pin-title" class="font-title text-title-lg text-light-on-surface">PIN de la bóveda</h2>
+          <p id="pin-desc" class="font-body text-body-md text-light-on-surface-variant">Protege los retiros con un PIN de 4 a 6 dígitos.</p>
+        </div>
+        <button id="pin-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <label id="pin-current-wrap" class="flex flex-col gap-gutter-xs" hidden>
+        <span class="font-label text-label-md text-light-on-surface">PIN actual</span>
+        <input id="pin-current" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-lg text-center tracking-[0.4em] focus:border-light-primary focus:outline-none">
+      </label>
+      <label id="pin-new-wrap" class="flex flex-col gap-gutter-xs">
+        <span id="pin-new-label" class="font-label text-label-md text-light-on-surface">PIN</span>
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-lg text-center tracking-[0.4em] focus:border-light-primary focus:outline-none">
+      </label>
+      <label id="pin-repeat-wrap" class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-light-on-surface">Repite el PIN</span>
+        <input id="pin-input-2" type="password" inputmode="numeric" maxlength="6" autocomplete="off" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-lg text-center tracking-[0.4em] focus:border-light-primary focus:outline-none">
+      </label>
+      <p id="pin-error" hidden role="alert" class="font-label text-label-md text-light-error"></p>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button id="pin-cancel" type="button" class="px-gutter-md py-gutter-sm rounded-DEFAULT font-label text-label-md text-light-on-surface-variant hover:bg-light-surface-container">Cancelar</button>
+        <button id="pin-save" type="button" class="px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-DEFAULT bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-gutter-md font-label text-label-lg shadow-2xl flex items-center gap-gutter-sm">
     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
     <span id="toast-message"></span>
@@ -648,8 +727,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261221"></script>
-  <script src="store.js?v=20261221"></script>
-  <script src="admin.js?v=20261221"></script>
+  <script src="data.js?v=20261223"></script>
+  <script src="store.js?v=20261223"></script>
+  <script src="admin.js?v=20261223"></script>
 </body>
 </html>

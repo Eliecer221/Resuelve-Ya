@@ -43,6 +43,28 @@ const els = {
   memoryModal: document.getElementById('memory-modal'),
   memoryList: document.getElementById('memory-list'),
   memorySummary: document.getElementById('memory-summary'),
+  vaultForm: document.getElementById('vault-form'),
+  vaultKpis: document.getElementById('vault-kpis'),
+  vaultAmount: document.getElementById('vault-amount'),
+  vaultDestination: document.getElementById('vault-destination'),
+  vaultHint: document.getElementById('vault-hint'),
+  vaultMovements: document.getElementById('vault-movements'),
+  vaultPinBtn: document.getElementById('vault-pin-btn'),
+  vaultPinLabel: document.getElementById('vault-pin-label'),
+  pinModal: document.getElementById('pin-modal'),
+  pinTitle: document.getElementById('pin-title'),
+  pinDesc: document.getElementById('pin-desc'),
+  pinCurrent: document.getElementById('pin-current'),
+  pinCurrentWrap: document.getElementById('pin-current-wrap'),
+  pinInput: document.getElementById('pin-input'),
+  pinInput2: document.getElementById('pin-input-2'),
+  pinNewWrap: document.getElementById('pin-new-wrap'),
+  pinRepeatWrap: document.getElementById('pin-repeat-wrap'),
+  pinNewLabel: document.getElementById('pin-new-label'),
+  pinError: document.getElementById('pin-error'),
+  pinSave: document.getElementById('pin-save'),
+  pinCancel: document.getElementById('pin-cancel'),
+  pinClose: document.getElementById('pin-close'),
   chatLog: document.getElementById('chat-log'),
   chatForm: document.getElementById('chat-form'),
   chatInput: document.getElementById('chat-input'),
@@ -490,6 +512,7 @@ const renderAccounting = () => {
   ].join('');
   renderPaymentTasks();
   renderLedger();
+  renderVault();
 };
 
 const exportLedgerCsv = () => {
@@ -522,8 +545,300 @@ const accountingSummary = () => {
   if (!totals.count) {
     return `Todavía no hay pagos registrados. Con la comisión actual de ${state.pricing.commissionPct}% y IVA de ${state.pricing.ivaPct}%, una tarea de $100 deja $${(100 * state.pricing.commissionPct / 100).toFixed(2)} de comisión y $${(100 * state.pricing.commissionPct / 100 * state.pricing.ivaPct / 100).toFixed(2)} de IVA.`;
   }
-  return `Contabilidad (${totals.count} pagos): facturado ${money(totals.amount)} (${bs(totals.amount)}), comisiones ${money(totals.commission)}, cargos al cliente ${money(totals.earning - totals.commission)}, ganancia ${money(totals.earning)}, IVA por pagar ${money(totals.iva)}, IGTF ${money(totals.igtf)}. Ticket promedio ${money(totals.amount / totals.count)}.`;
+  const vault = vaultTotals();
+  return `Contabilidad (${totals.count} pagos): facturado ${money(totals.amount)} (${bs(totals.amount)}), comisiones ${money(totals.commission)}, cargos al cliente ${money(totals.earning - totals.commission)}, ganancia ${money(totals.earning)}, IVA por pagar ${money(totals.iva)}, IGTF ${money(totals.igtf)}. Ticket promedio ${money(totals.amount / totals.count)}. Bóveda disponible ${money(vault.available)}.`;
 };
+
+/* ---------- Vault ---------- */
+
+const KIND_LABELS = { pago_movil: 'Pago Móvil', transferencia: 'Transferencia', zelle: 'Zelle', usdt: 'USDT' };
+
+const maskPayout = (account) => {
+  const raw = account.kind === 'pago_movil' ? account.phone
+    : account.kind === 'transferencia' ? account.accountNumber
+      : account.kind === 'zelle' ? account.email : account.wallet;
+  const clean = String(raw || '');
+  if (clean.length <= 4) return clean;
+  return `${'•'.repeat(Math.min(clean.length - 4, 8))}${clean.slice(-4)}`;
+};
+
+const payoutLabel = (account) => {
+  const bank = account.bank ? `${account.bank} · ` : '';
+  return `${KIND_LABELS[account.kind] || account.kind} · ${bank}${maskPayout(account)} · ${account.owner}`;
+};
+
+const vaultTotals = () => {
+  const income = state.ledger.reduce((sum, entry) => sum + (Number(entry.adminEarningUsd) || 0), 0);
+  const withdrawals = window.Store.getVault().withdrawals;
+  const pending = withdrawals.filter((item) => item.status === 'pendiente').reduce((sum, item) => sum + Number(item.amountUsd || 0), 0);
+  const done = withdrawals.filter((item) => item.status === 'completado').reduce((sum, item) => sum + Number(item.amountUsd || 0), 0);
+  return { income, pending, done, available: income - pending - done };
+};
+
+const hashPin = async (pin) => {
+  const bytes = new TextEncoder().encode(`resuelveya:vault:${pin}`);
+  if (window.crypto && window.crypto.subtle) {
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  let hash = 0;
+  bytes.forEach((byte) => { hash = (hash * 31 + byte) % 2147483647; });
+  return `fallback-${hash}`;
+};
+
+const pinMatches = async (pin) => (await hashPin(pin)) === window.Store.getVault().pinHash;
+
+const vaultRow = (row) => {
+  const status = row.status === 'acreditado'
+    ? '<span class="px-gutter-sm py-[2px] rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Acreditado</span>'
+    : row.status === 'pendiente'
+      ? '<span class="px-gutter-sm py-[2px] rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">Pendiente</span>'
+      : '<span class="px-gutter-sm py-[2px] rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm">Completado</span>';
+  const actions = row.status === 'pendiente'
+    ? `<div class="flex items-center gap-gutter-xs justify-end">
+        <button type="button" data-confirm="${row.id}" class="px-gutter-sm py-[3px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-sm">Confirmar</button>
+        <button type="button" data-cancel="${row.id}" class="px-gutter-sm py-[3px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">Cancelar</button>
+      </div>`
+    : '';
+  return `<tr class="border-t border-light-outline-variant/60">
+    <td class="px-gutter-sm py-gutter-sm font-label text-label-sm ${row.type === 'ingreso' ? 'text-light-success' : 'text-light-tertiary'} whitespace-nowrap">${row.type === 'ingreso' ? 'Ingreso' : 'Retiro'}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface-variant whitespace-nowrap">${esc(row.date)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface min-w-[160px] max-w-[220px] truncate">${esc(row.concept)}<span class="block font-mono text-[11px] text-light-on-surface-variant">${esc(row.id)}</span></td>
+    <td class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant max-w-[220px] truncate">${esc(row.destination)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-right whitespace-nowrap">${row.type === 'ingreso' ? '+' : '−'}${money(row.amount)}</td>
+    <td class="px-gutter-sm py-gutter-sm">${status}</td>
+    <td class="px-gutter-sm py-gutter-sm">${actions}</td>
+  </tr>`;
+};
+
+const renderVault = () => {
+  const totals = vaultTotals();
+  const accounts = window.Store.getPayoutAccounts();
+  const pinSet = Boolean(window.Store.getVault().pinHash);
+
+  els.vaultKpis.innerHTML = [
+    kpiTemplate('Disponible', money(totals.available), 'Listo para retirar'),
+    kpiTemplate('En tránsito', money(totals.pending), 'Retiros por confirmar'),
+    kpiTemplate('Retirado', money(totals.done), 'Enviado a tus cuentas'),
+    kpiTemplate('Ingresos', money(totals.income), 'Comisión + cargo acumulados'),
+  ].join('');
+
+  els.vaultDestination.innerHTML = accounts.length
+    ? accounts.map((account) => `<option value="${account.id}">${esc(payoutLabel(account))}${account.isDefault ? ' · predeterminada' : ''}</option>`).join('')
+    : '<option value="">Sin cuentas registradas</option>';
+  els.vaultAmount.max = Math.max(0, totals.available).toFixed(2);
+  els.vaultHint.textContent = !accounts.length
+    ? 'No hay cuentas registradas. Añádelas en el portal de pagos para poder retirar.'
+    : pinSet
+      ? `Puedes retirar hasta ${money(totals.available)}. El retiro queda pendiente hasta que lo confirmes con tu PIN.`
+      : 'Crea tu PIN para poder confirmar retiros.';
+  els.vaultPinLabel.textContent = pinSet ? 'Cambiar PIN' : 'Configurar PIN';
+
+  const rows = [
+    ...state.ledger
+      .filter((entry) => Number(entry.adminEarningUsd) > 0)
+      .map((entry) => ({
+        type: 'ingreso',
+        id: entry.id,
+        date: entry.date,
+        concept: entry.concept,
+        destination: entry.method,
+        amount: Number(entry.adminEarningUsd),
+        status: 'acreditado',
+      })),
+    ...window.Store.getVault().withdrawals.map((item) => ({
+      type: 'retiro',
+      id: item.id,
+      date: item.date,
+      concept: 'Retiro a cuenta propia',
+      destination: item.destinationLabel,
+      amount: Number(item.amountUsd),
+      status: item.status,
+    })),
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
+
+  els.vaultMovements.innerHTML = rows.length
+    ? `<table class="w-full border-collapse">
+        <thead class="bg-light-surface-container-low">
+          <tr>
+            <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-left">Tipo</th>
+            <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-left">Fecha</th>
+            <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-left">Detalle</th>
+            <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-left">Destino</th>
+            <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Monto</th>
+            <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-left">Estado</th>
+            <th class="px-gutter-sm py-gutter-xs"><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>${rows.map(vaultRow).join('')}</tbody>
+      </table>`
+    : '<p class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Aún no hay movimientos. Registra un pago para acreditar la ganancia en la bóveda.</p>';
+};
+
+let pinMode = 'create';
+let pinWithdrawalId = '';
+
+const setPinError = (message) => {
+  els.pinError.textContent = message || '';
+  els.pinError.hidden = !message;
+};
+
+const openPinModal = (mode, withdrawalId = '') => {
+  pinMode = mode;
+  pinWithdrawalId = withdrawalId;
+  els.pinError.hidden = true;
+  els.pinCurrent.value = '';
+  els.pinInput.value = '';
+  els.pinInput2.value = '';
+  els.pinCurrentWrap.hidden = mode !== 'change';
+  els.pinNewWrap.hidden = false;
+  els.pinRepeatWrap.hidden = mode === 'confirm';
+  els.pinTitle.textContent = mode === 'confirm' ? 'Confirmar retiro' : mode === 'change' ? 'Cambiar PIN' : 'Crear PIN';
+  els.pinDesc.textContent = mode === 'confirm'
+    ? 'Ingresa tu PIN para autorizar el retiro.'
+    : mode === 'change'
+      ? 'Ingresa tu PIN actual y el nuevo.'
+      : 'Elige un PIN de 4 a 6 dígitos. No lo compartas con nadie.';
+  els.pinNewLabel.textContent = mode === 'change' ? 'Nuevo PIN' : 'PIN';
+  els.pinModal.hidden = false;
+  setTimeout(() => (mode === 'change' ? els.pinCurrent : els.pinInput).focus(), 40);
+};
+
+const closePinModal = () => {
+  els.pinModal.hidden = true;
+  pinWithdrawalId = '';
+};
+
+const createWithdrawal = (amount, account) => {
+  const vault = window.Store.getVault();
+  const nextId = `w-${String(vault.withdrawals.length + 1).padStart(3, '0')}`;
+  const item = {
+    id: nextId,
+    date: new Date().toISOString().slice(0, 10),
+    amountUsd: Number(amount),
+    status: 'pendiente',
+    destinationId: account.id,
+    destinationLabel: payoutLabel(account),
+    method: KIND_LABELS[account.kind] || account.kind,
+    currency: account.currency,
+    createdAt: new Date().toISOString(),
+  };
+  vault.withdrawals.unshift(item);
+  window.Store.saveVault(vault);
+  renderVault();
+  return item;
+};
+
+const requestWithdrawal = () => {
+  const totals = vaultTotals();
+  const amount = Number(els.vaultAmount.value);
+  const account = window.Store.getPayoutAccounts().find((item) => item.id === els.vaultDestination.value);
+  if (!(amount > 0)) {
+    showToast('Escribe un monto mayor que cero.');
+    return;
+  }
+  if (amount > totals.available + 0.001) {
+    showToast(`Solo hay ${money(totals.available)} disponibles en la bóveda.`);
+    return;
+  }
+  if (!account) {
+    showToast('Registra una cuenta de destino en el portal de pagos.');
+    return;
+  }
+  if (!window.Store.getVault().pinHash) {
+    showToast('Crea tu PIN antes de retirar.');
+    openPinModal('create');
+    return;
+  }
+  const item = createWithdrawal(amount, account);
+  els.vaultAmount.value = '';
+  showToast(`Retiro ${item.id} solicitado. Confírmalo con tu PIN.`);
+};
+
+const confirmPin = async () => {
+  const vault = window.Store.getVault();
+  if (pinMode === 'confirm') {
+    if (!vault.pinHash) {
+      setPinError('Configura un PIN antes de retirar.');
+      return;
+    }
+    if (!(await pinMatches(els.pinInput.value.trim()))) {
+      setPinError('PIN incorrecto.');
+      return;
+    }
+    const withdrawal = vault.withdrawals.find((item) => item.id === pinWithdrawalId);
+    if (!withdrawal || withdrawal.status !== 'pendiente') {
+      setPinError('Ese retiro ya no está pendiente.');
+      return;
+    }
+    withdrawal.status = 'completado';
+    withdrawal.confirmedAt = new Date().toISOString();
+    window.Store.saveVault(vault);
+    closePinModal();
+    renderVault();
+    showToast(`Retiro de ${money(withdrawal.amountUsd)} confirmado hacia ${withdrawal.destinationLabel}.`);
+    return;
+  }
+
+  const next = els.pinInput.value.trim();
+  if (!/^\d{4,6}$/.test(next)) {
+    setPinError('El PIN debe tener de 4 a 6 dígitos.');
+    return;
+  }
+  if (next !== els.pinInput2.value.trim()) {
+    setPinError('Los PIN no coinciden.');
+    return;
+  }
+  if (pinMode === 'change' && !(await pinMatches(els.pinCurrent.value.trim()))) {
+    setPinError('El PIN actual no es correcto.');
+    return;
+  }
+  vault.pinHash = await hashPin(next);
+  window.Store.saveVault(vault);
+  closePinModal();
+  renderVault();
+  showToast(pinMode === 'change' ? 'PIN actualizado.' : 'PIN creado. Ya puedes confirmar retiros.');
+};
+
+els.vaultForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  requestWithdrawal();
+});
+
+els.vaultPinBtn.addEventListener('click', () => {
+  openPinModal(window.Store.getVault().pinHash ? 'change' : 'create');
+});
+
+els.vaultMovements.addEventListener('click', (event) => {
+  const confirmButton = event.target.closest('[data-confirm]');
+  if (confirmButton) {
+    openPinModal('confirm', confirmButton.dataset.confirm);
+    return;
+  }
+  const cancelButton = event.target.closest('[data-cancel]');
+  if (!cancelButton) return;
+  const vault = window.Store.getVault();
+  const item = vault.withdrawals.find((entry) => entry.id === cancelButton.dataset.cancel);
+  if (!item || item.status !== 'pendiente') return;
+  if (!window.confirm(`¿Cancelar el retiro ${item.id} de ${money(item.amountUsd)}?`)) return;
+  vault.withdrawals = vault.withdrawals.filter((entry) => entry.id !== item.id);
+  window.Store.saveVault(vault);
+  renderVault();
+  showToast('Retiro cancelado.');
+});
+
+els.pinSave.addEventListener('click', confirmPin);
+els.pinCancel.addEventListener('click', closePinModal);
+els.pinClose.addEventListener('click', closePinModal);
+els.pinModal.addEventListener('click', (event) => {
+  if (event.target === els.pinModal) closePinModal();
+});
+els.pinInput2.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') confirmPin();
+});
+els.pinInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && pinMode === 'confirm') confirmPin();
+});
 
 const render = () => {
   els.adminEmail.textContent = state.admin.email;
@@ -533,6 +848,7 @@ const render = () => {
   renderPricing();
   renderMethods();
   renderAccounting();
+  renderVault();
 };
 
 /* ---------- Task actions ---------- */
@@ -792,6 +1108,47 @@ const runTool = (name, args = {}) => {
     };
   }
 
+  if (name === 'saldo_boveda') {
+    const totals = vaultTotals();
+    const pinSet = Boolean(window.Store.getVault().pinHash);
+    const accounts = window.Store.getPayoutAccounts().length;
+    return {
+      ok: true,
+      message: `Bóveda de ganancias: disponible ${money(totals.available)}, en tránsito ${money(totals.pending)}, retirado ${money(totals.done)} e ingresos acumulados ${money(totals.income)}. ${accounts} ${accounts === 1 ? 'cuenta registrada' : 'cuentas registradas'} y PIN ${pinSet ? 'activo' : 'sin configurar'}.`,
+      data: totals,
+    };
+  }
+
+  if (name === 'solicitar_retiro') {
+    const totals = vaultTotals();
+    const amount = Number(args.monto);
+    const accounts = window.Store.getPayoutAccounts();
+    const wanted = String(args.cuenta || '').toLowerCase();
+    const account = (wanted
+      ? accounts.find((item) => item.id === wanted
+        || payoutLabel(item).toLowerCase().includes(wanted)
+        || String(item.bank || '').toLowerCase().includes(wanted))
+      : null) || accounts.find((item) => item.isDefault) || accounts[0];
+
+    if (!(amount > 0)) return { ok: false, message: 'El monto del retiro debe ser mayor que cero.' };
+    if (amount > totals.available + 0.001) {
+      return { ok: false, message: `Solo hay ${money(totals.available)} disponibles en la bóveda.` };
+    }
+    if (!account) {
+      return { ok: false, message: 'No hay cuentas de destino. Regístralas en el portal de pagos antes de retirar.' };
+    }
+    if (!window.Store.getVault().pinHash) {
+      openPinModal('create');
+      return { ok: false, message: 'Primero crea el PIN de la bóveda; abrí el formulario para que lo definas.' };
+    }
+    const item = createWithdrawal(amount, account);
+    return {
+      ok: true,
+      message: `Retiro ${item.id} de ${money(amount)} solicitado hacia ${payoutLabel(account)}. Queda pendiente: confírmalo con tu PIN en la bóveda.`,
+      data: item,
+    };
+  }
+
   if (name === 'recordar') {
     const fact = window.Store.addFact(args.texto);
     setModeLabel();
@@ -958,6 +1315,29 @@ const TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'saldo_boveda',
+      description: 'Consulta el saldo de la bóveda de ganancias: disponible, en tránsito y retirado.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'solicitar_retiro',
+      description: 'Solicita pasar ganancia de la bóveda a una cuenta registrada. Queda pendiente hasta confirmarla con el PIN.',
+      parameters: {
+        type: 'object',
+        properties: {
+          monto: { type: 'number', description: 'Monto en USD a retirar' },
+          cuenta: { type: 'string', description: 'Banco, etiqueta o id de la cuenta destino (opcional)' },
+        },
+        required: ['monto'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'recordar',
       description: 'Guarda un dato permanente en la memoria del asistente: preferencias, acuerdos o datos de la cuenta.',
       parameters: {
@@ -1051,6 +1431,10 @@ const matchTask = (text) => {
 const localBrain = (text) => {
   const t = normalize(text);
   const numbers = extractNumbers(t);
+
+  if (/\b(boveda|saldo retenido|ganancia retenida|cuanto hay en la boveda)\b/.test(t)) {
+    return runTool('saldo_boveda', {}).message;
+  }
 
   const remember = text.match(/^\s*recuerda(?: que)?\s+(.+)$/i);
   if (remember) {

@@ -30,6 +30,25 @@
       'Clases y asesorías': { min: 15, max: 120 },
     },
   };
+  const DEFAULT_VAULT = { pinHash: '', withdrawals: [] };
+  const BANKS = [
+    { code: '0102', name: 'Banco de Venezuela' },
+    { code: '0105', name: 'Mercantil' },
+    { code: '0108', name: 'BBVA Provincial' },
+    { code: '0114', name: 'Bancaribe' },
+    { code: '0115', name: 'Banco Exterior' },
+    { code: '0116', name: 'BOD' },
+    { code: '0134', name: 'Banesco' },
+    { code: '0137', name: 'Sofitasa' },
+    { code: '0138', name: 'Banco Plaza' },
+    { code: '0151', name: 'Fondo Común' },
+    { code: '0163', name: 'Banco del Tesoro' },
+    { code: '0168', name: 'Bancrecer' },
+    { code: '0174', name: 'Banplus' },
+    { code: '0175', name: 'Bicentenario' },
+    { code: '0177', name: 'Banfanb' },
+    { code: '0191', name: 'BNC' },
+  ];
   const DEFAULT_PAYMENT_METHODS = [
     { id: 'pm', name: 'Pago Móvil', currency: 'Bs', enabled: true, note: 'Banco, teléfono y cédula/RIF del cobrador' },
     { id: 'transfer', name: 'Transferencia bancaria', currency: 'Bs', enabled: true, note: 'Cuenta en bolívares a nombre de Enmanuel Comercializadora, C.A.' },
@@ -194,6 +213,49 @@
         return match ? Math.max(best, Number(match[1])) : best;
       }, 0);
       return `p-${String(highest + 1).padStart(3, '0')}`;
+    },
+    banks() {
+      return clone(BANKS);
+    },
+    getVault() {
+      const saved = read().vault || {};
+      return {
+        pinHash: saved.pinHash || '',
+        withdrawals: Array.isArray(saved.withdrawals) ? saved.withdrawals : [],
+      };
+    },
+    saveVault(vault) {
+      write({ vault: clone(vault) });
+    },
+    getPayoutAccounts() {
+      const saved = read().payoutAccounts;
+      return Array.isArray(saved) ? saved : [];
+    },
+    savePayoutAccounts(accounts) {
+      write({ payoutAccounts: clone(accounts) });
+    },
+    addPayoutAccount(account) {
+      const accounts = this.getPayoutAccounts();
+      const next = {
+        id: `c-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        isDefault: accounts.length === 0,
+        ...account,
+      };
+      if (next.isDefault) accounts.forEach((item) => { item.isDefault = false; });
+      this.savePayoutAccounts([...accounts, next]);
+      return next;
+    },
+    removePayoutAccount(id) {
+      const accounts = this.getPayoutAccounts().filter((account) => account.id !== id);
+      if (accounts.length && !accounts.some((account) => account.isDefault)) accounts[0].isDefault = true;
+      this.savePayoutAccounts(accounts);
+      return accounts;
+    },
+    setDefaultPayoutAccount(id) {
+      const accounts = this.getPayoutAccounts().map((account) => ({ ...account, isDefault: account.id === id }));
+      this.savePayoutAccounts(accounts);
+      return accounts;
     },
     reset() {
       localStorage.removeItem(KEY);

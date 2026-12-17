@@ -78,3 +78,16 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - El panel `#accounting` registra pagos, calcula comisión, IVA e IGTF, muestra KPIs y exporta CSV. El IVA se calcula sobre la comisión, no sobre el monto de la tarea.
 - El asistente (`admin.js`) entiende: "comisión 12%", "sube los precios 10%", "registra un pago de $120 de la mudanza", "¿cuánto hemos facturado?", "exporta la contabilidad". Las herramientas equivalentes son `configurar_tarifas`, `ajustar_precios`, `registrar_pago`, `reporte_contable` y `exportar_contabilidad`.
 - Los scripts locales llevan `?v=` para invalidar la caché del navegador; sube la versión al desplegar cambios de JS.
+
+## Portal de pagos y bóveda de ganancias
+
+- `payments.html` + `payments.js`: portal público donde cualquier usuario registra sus cuentas de cobro (Pago Móvil, transferencia, Zelle, USDT TRC20). Valida titular, documento (mínimo 6 dígitos), banco, teléfono de 11 dígitos y datos por método; guarda en `Store.getPayoutAccounts()` con `isDefault`.
+- `payments.html?role=admin` marca las cuentas como "Administración" y avisa que aparecerán como destino de retiro.
+- `Store.getPayoutAccounts()/addPayoutAccount()/setDefaultPayoutAccount()/removePayoutAccount()` viven en `store.js`; los bancos están en `BANKS` (códigos 0102–0175).
+- Bóveda (`DEFAULT_VAULT = { pinHash, withdrawals }`): la ganancia (`adminEarningUsd = comisión + cargo al cliente`) de cada pago registrado queda retenida. El administrador no puede sacarla sin PIN.
+- Saldo disponible = ingresos acumulados − retiros pendientes − retiros completados. Se recalcula desde el libro, no se guarda un saldo mutable.
+- Retiro en dos pasos: "Solicitar retiro" crea `w-00N` en estado `pendiente`; "Confirmar" abre el modal de PIN, verifica el hash y marca `completado`. "Cancelar" elimina la solicitud pendiente.
+- El PIN (4–6 dígitos) se guarda como SHA-256 con sal fija (`resuelveya:vault:`) vía `crypto.subtle`, con respaldo de hash simple si el navegador no expone SubtleCrypto. Cambiar PIN exige el PIN actual.
+- Asistente: `saldo_boveda` y `solicitar_retiro` (monto + cuenta opcional). Si no hay PIN, el asistente abre el formulario en vez de retirar. El reporte contable incluye el disponible de la bóveda.
+- Destino del retiro se muestra enmascarado (`••••••4567`) y siempre ligado a una cuenta registrada; nunca se piden claves ni tokens.
+- Todo es `localStorage` (demo): no hay backend ni custodia real de dinero.
