@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Política de Privacidad — ResuelveYa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#1E40AF',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#DDE1FF',
+            'light-on-primary-container': '#001453',
+            'light-secondary': '#BE0037',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFDADA',
+            'light-on-secondary-container': '#40000C',
+            'light-tertiary': '#0F766E',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#CCFBF1',
+            'light-on-tertiary-container': '#134E4A',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#410002',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#191C1E',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#D8DADC',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F2F4F6',
+            'light-surface-container': '#ECEEF0',
+            'light-surface-container-high': '#E6E8EA',
+            'light-surface-container-highest': '#E0E3E5',
+            'light-on-surface': '#191C1E',
+            'light-surface-variant': '#E1E1F2',
+            'light-on-surface-variant': '#444653',
+            'light-outline': '#757684',
+            'light-outline-variant': '#C4C5D5',
+            'light-inverse-surface': '#2D3133',
+            'light-inverse-on-surface': '#EFF1F3',
+            'dark-primary': '#B8C4FF',
+            'dark-on-primary': '#002584',
+            'dark-primary-container': '#1E40AF',
+            'dark-on-primary-container': '#DDE1FF',
+            'dark-secondary': '#FFB3B6',
+            'dark-on-secondary': '#68001A',
+            'dark-secondary-container': '#920028',
+            'dark-on-secondary-container': '#FFDADA',
+            'dark-tertiary': '#5EEAD4',
+            'dark-on-tertiary': '#042F2E',
+            'dark-tertiary-container': '#115E59',
+            'dark-on-tertiary-container': '#CCFBF1',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#101415',
+            'dark-on-background': '#E0E3E5',
+            'dark-surface': '#101415',
+            'dark-surface-dim': '#101415',
+            'dark-surface-bright': '#363A3B',
+            'dark-surface-container-lowest': '#0B0F10',
+            'dark-surface-container-low': '#191C1E',
+            'dark-surface-container': '#1D2022',
+            'dark-surface-container-high': '#272A2C',
+            'dark-surface-container-highest': '#323537',
+            'dark-on-surface': '#E0E3E5',
+            'dark-surface-variant': '#444653',
+            'dark-on-surface-variant': '#C4C5D5',
+            'dark-outline': '#8E909F',
+            'dark-outline-variant': '#444653',
+            'dark-inverse-surface': '#E0E3E5',
+            'dark-inverse-on-surface': '#2D3133',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '10px',
+            'lg': '14px',
+            'xl': '18px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Sora"', 'sans-serif'],
+            'headline': ['"Sora"', 'sans-serif'],
+            'title': ['"Sora"', 'sans-serif'],
+            'body': ['"Source Sans 3"', 'sans-serif'],
+            'label': ['"Source Sans 3"', 'sans-serif'],
+            'mono': ['"Roboto Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'surface-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    main[id], section[id] { scroll-margin-top: 160px; }
+    .task-card { min-height: 190px; }
+    .task-card[aria-pressed="true"] { border-color: #1E40AF; background-color: #F4F5FF; }
+  </style>
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b-[1.5px] border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-page-margin h-[68px] flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="index.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+          <span class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+          </span>
+          <span class="font-headline text-headline-md text-light-on-surface tracking-tight">ResuelveYa</span>
+        </a>
+        <nav aria-label="Navegación legal" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs">Marketplace</a>
+          <a href="terms.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs">Términos y Condiciones</a>
+          <a href="privacy.html" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-gutter-xs">Política de Privacidad</a>
+        </nav>
+      </div>
+      <a href="index.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        Volver al marketplace
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-[900px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <div class="flex flex-col gap-gutter-sm">
+      <span class="font-label text-label-md text-light-primary uppercase tracking-wide">Legal · Documento 2 de 2</span>
+      <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface">Política de Privacidad</h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant">Vigente desde el 17 de diciembre de 2026. El responsable del tratamiento de tus datos personales es Enmanuel Comercializadora, C.A.</p>
+    </div>
+
+    <section id="responsable" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+      <h2 class="font-headline text-headline-md text-light-on-surface">1. Responsable del tratamiento</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Enmanuel Comercializadora, C.A., sociedad mercantil constituida como Compañía Anónima bajo las leyes de la República Bolivariana de Venezuela e inscrita en el Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, bajo el Tomo 9-A, Número 49, en fecha 06 de marzo de 2002, es el responsable del tratamiento de los datos personales que se recogen a través de ResuelveYa.</p>
+      <dl class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-outline-variant/60">
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Responsable</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Enmanuel Comercializadora, C.A.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Domicilio</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Ciudad de Maracaibo, Municipio Autónomo Maracaibo, Estado Zulia, Venezuela.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Representante legal</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Eliecer José Depablos Miquilena, Presidente, C.I. V-12.256.618.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Contacto de privacidad</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant"><a class="underline hover:text-light-primary" href="mailto:eliecerdepablos@gmail.com">eliecerdepablos@gmail.com</a></dd>
+        </div>
+      </dl>
+    </section>
+
+    <nav aria-label="Contenido de la Política" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+      <p class="font-label text-label-md text-light-on-surface">Contenido</p>
+      <ol class="mt-gutter-sm grid grid-cols-1 sm:grid-cols-2 gap-x-gutter-lg gap-y-gutter-xs font-body text-body-md text-light-on-surface-variant">
+        <li><a class="hover:text-light-primary hover:underline" href="#responsable">1. Responsable del tratamiento</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#alcance">2. Alcance</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#datos">3. Datos que recopilamos</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#no-datos">4. Datos que no recopilamos</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#finalidades">5. Finalidades y bases</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#conservacion">6. Conservación</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#seguridad">7. Seguridad</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#terceros">8. Comunicación a terceros</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#transferencias">9. Transferencias internacionales</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#cookies">10. Almacenamiento local</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#derechos">11. Tus derechos</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#menores">12. Menores de edad</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#enlaces">13. Enlaces a terceros</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#cambios">14. Cambios</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#contacto-privacidad">15. Contacto</a></li>
+      </ol>
+    </nav>
+
+    <article class="flex flex-col gap-gutter-lg">
+
+      <section id="alcance" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">2. Alcance</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Esta Política explica qué datos personales recopila ResuelveYa, con qué finalidad, cómo se almacenan y protegen, y cómo puedes ejercer tus derechos. Se aplica al sitio web y a las vistas de la Plataforma operadas por Enmanuel Comercializadora, C.A.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">No se aplica a sitios, aplicaciones o servicios de terceros a los que puedas acceder mediante enlaces, ni al tratamiento que un Cliente o un Resolver realice con los datos que reciba en el marco de una tarea.</p>
+      </section>
+
+      <section id="datos" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">3. Datos que recopilamos</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Recopilamos únicamente los datos necesarios para operar el marketplace:</p>
+        <div class="overflow-x-auto rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest">
+          <table class="w-full border-collapse text-left">
+            <thead class="bg-light-surface-container-low">
+              <tr>
+                <th scope="col" class="p-gutter-sm font-label text-label-md text-light-on-surface">Categoría</th>
+                <th scope="col" class="p-gutter-sm font-label text-label-md text-light-on-surface">Datos</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/60 font-body text-body-md text-light-on-surface-variant">
+              <tr>
+                <td class="p-gutter-sm align-top font-label text-label-sm text-light-on-surface">Identificación y contacto</td>
+                <td class="p-gutter-sm align-top">Nombre o razón social, correo electrónico, ciudad y, cuando corresponda, datos de verificación de identidad.</td>
+              </tr>
+              <tr>
+                <td class="p-gutter-sm align-top font-label text-label-sm text-light-on-surface">Perfil público</td>
+                <td class="p-gutter-sm align-top">Iniciales o imagen de perfil, ciudad, calificaciones recibidas, número de tareas publicadas o resueltas y habilidades declaradas.</td>
+              </tr>
+              <tr>
+                <td class="p-gutter-sm align-top font-label text-label-sm text-light-on-surface">Contenido y comunicaciones</td>
+                <td class="p-gutter-sm align-top">Tareas publicadas, descripciones, ofertas enviadas, mensajes entre usuarios, archivos o imágenes que adjuntes y calificaciones que escribas.</td>
+              </tr>
+              <tr>
+                <td class="p-gutter-sm align-top font-label text-label-sm text-light-on-surface">Datos transaccionales</td>
+                <td class="p-gutter-sm align-top">Presupuestos, montos ofertados, estado de la tarea, historial de ofertas y los medios de pago que decidas mostrar (por ejemplo, pago móvil, efectivo, transferencia, Zelle o USDT). No almacenamos números de tarjetas ni claves bancarias.</td>
+              </tr>
+              <tr>
+                <td class="p-gutter-sm align-top font-label text-label-sm text-light-on-surface">Datos técnicos</td>
+                <td class="p-gutter-sm align-top">Dirección IP, tipo de navegador y dispositivo, idioma, fecha y hora de acceso, páginas visitadas y registros de errores.</td>
+              </tr>
+              <tr>
+                <td class="p-gutter-sm align-top font-label text-label-sm text-light-on-surface">Preferencias locales</td>
+                <td class="p-gutter-sm align-top">Filtros, tareas guardadas y tasa aplicada, almacenados en el navegador bajo la clave <code class="font-mono text-label-sm">resuelveya.state.v1</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="no-datos" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">4. Datos que no recopilamos</h2>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>No solicitamos datos sensibles (salud, religión, orientación sexual, opiniones políticas) ni datos biométricos.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>No accedemos a tus contactos, mensajes de otras aplicaciones, cámara o micrófono sin una acción tuya.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>No almacenamos números completos de tarjetas, claves ni credenciales bancarias.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>No rastreamos tu ubicación por GPS; la ciudad que ves es la que declaras o la que figura en la tarea.</span></li>
+        </ul>
+      </section>
+
+      <section id="finalidades" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">5. Finalidades y bases de legitimación</h2>
+        <div class="overflow-x-auto rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest">
+          <table class="w-full border-collapse text-left">
+            <thead class="bg-light-surface-container-low">
+              <tr>
+                <th scope="col" class="p-gutter-sm font-label text-label-md text-light-on-surface">Finalidad</th>
+                <th scope="col" class="p-gutter-sm font-label text-label-md text-light-on-surface">Base</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/60 font-body text-body-md text-light-on-surface-variant">
+              <tr><td class="p-gutter-sm align-top">Crear y gestionar tu cuenta, publicar tareas y conectar con Resolvers.</td><td class="p-gutter-sm align-top">Ejecución del servicio solicitado.</td></tr>
+              <tr><td class="p-gutter-sm align-top">Mostrar tu perfil, calificaciones y ofertas a otros usuarios.</td><td class="p-gutter-sm align-top">Ejecución del servicio y tu consentimiento al publicar.</td></tr>
+              <tr><td class="p-gutter-sm align-top">Enviar notificaciones operativas sobre tareas, ofertas y seguridad.</td><td class="p-gutter-sm align-top">Ejecución del servicio e interés legítimo en la seguridad.</td></tr>
+              <tr><td class="p-gutter-sm align-top">Prevenir fraudes, abusos y usos contrarios a los Términos.</td><td class="p-gutter-sm align-top">Interés legítimo y cumplimiento legal.</td></tr>
+              <tr><td class="p-gutter-sm align-top">Atender consultas, reclamos y solicitudes de derechos.</td><td class="p-gutter-sm align-top">Cumplimiento legal e interés legítimo.</td></tr>
+              <tr><td class="p-gutter-sm align-top">Mejorar la Plataforma mediante estadísticas agregadas.</td><td class="p-gutter-sm align-top">Interés legítimo, con datos agregados o disociados.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">No utilizamos tus datos para publicidad de terceros ni elaboramos perfiles con fines de mercadeo ajeno a la Plataforma.</p>
+      </section>
+
+      <section id="conservacion" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">6. Conservación</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Conservamos los datos mientras tu cuenta esté activa y durante el tiempo necesario para cumplir las finalidades descritas, atender reclamos y satisfacer obligaciones legales, contables o fiscales. Cuando dejan de ser necesarios, se eliminan o se anonimizan de forma segura.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Las copias de respaldo se conservan por períodos limitados y se eliminan conforme a nuestro ciclo de retención.</p>
+      </section>
+
+      <section id="seguridad" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">7. Seguridad</h2>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">lock</span><span>Las comunicaciones con la Plataforma se realizan mediante conexiones cifradas (HTTPS).</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">lock</span><span>El acceso a los datos está restringido al personal autorizado y a los proveedores que prestan servicios a la Plataforma.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">lock</span><span>Aplicamos el principio de minimización: solo recopilamos los datos necesarios para cada función.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">lock</span><span>Ningún sistema es completamente infalible. Si ocurre un incidente que afecte tus datos, lo comunicaremos a los usuarios afectados y a las autoridades cuando corresponda.</span></li>
+        </ul>
+      </section>
+
+      <section id="terceros" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">8. Comunicación a terceros</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">No vendemos, alquilamos ni cedemos tus datos personales a terceros con fines comerciales. Podemos compartirlos únicamente con:</p>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Proveedores de infraestructura, alojamiento, correo y analítica que actúan por cuenta del responsable y bajo deberes de confidencialidad.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Entidades de pago, cuando se habiliten mecanismos de pago protegido y sea necesario procesar la operación.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Autoridades competentes, cuando exista requerimiento legal o sea necesario para investigar fraudes.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Otros usuarios, exclusivamente respecto de la información que publicas en tu perfil, tus tareas y tus ofertas.</span></li>
+        </ul>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">La tasa BCV mostrada se obtiene de una fuente pública; esa consulta no incluye datos personales tuyos.</p>
+      </section>
+
+      <section id="transferencias" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">9. Transferencias internacionales</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Algunos proveedores tecnológicos pueden almacenar o procesar información fuera de Venezuela. En esos casos exigimos condiciones contractuales de confidencialidad y seguridad equivalentes a las descritas en esta Política, y limitamos el tratamiento a las finalidades autorizadas.</p>
+      </section>
+
+      <section id="cookies" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">10. Cookies y almacenamiento local</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa utiliza el almacenamiento local de tu navegador para recordar tus filtros, las tareas que guardas, la tasa aplicada y tus preferencias de uso. Esta información permanece en tu dispositivo y puedes eliminarla borrando los datos del sitio desde la configuración de tu navegador.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">No utilizamos cookies publicitarias ni tecnologías de seguimiento entre sitios. Si en el futuro incorporamos cookies analíticas o de medición, lo informaremos y solicitaremos tu consentimiento cuando sea requerido.</p>
+      </section>
+
+      <section id="derechos" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">11. Tus derechos</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Como titular de los datos puedes ejercer los siguientes derechos:</p>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span><strong class="font-label text-label-md text-light-on-surface">Acceso:</strong> conocer qué datos tenemos sobre ti y cómo los tratamos.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span><strong class="font-label text-label-md text-light-on-surface">Rectificación:</strong> corregir datos inexactos o incompletos.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span><strong class="font-label text-label-md text-light-on-surface">Eliminación:</strong> solicitar la supresión de tu cuenta y de tus datos personales.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span><strong class="font-label text-label-md text-light-on-surface">Oposición y limitación:</strong> oponerte a tratamientos basados en interés legítimo o solicitar su limitación.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span><strong class="font-label text-label-md text-light-on-surface">Portabilidad:</strong> recibir tus datos en un formato estructurado y de uso común.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span><strong class="font-label text-label-md text-light-on-surface">Retiro del consentimiento:</strong> revocar en cualquier momento la autorización otorgada, sin afectar la licitud del tratamiento previo.</span></li>
+        </ul>
+        <div class="rounded-DEFAULT border-[1.5px] border-light-primary bg-light-primary-container/30 p-gutter-md flex flex-col gap-gutter-sm">
+          <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Para ejercer estos derechos, escribe a <a class="underline hover:text-light-primary" href="mailto:eliecerdepablos@gmail.com">eliecerdepablos@gmail.com</a> con el asunto «Datos personales» e indica tu nombre, el correo asociado a tu cuenta y la solicitud concreta. Podemos pedirte información adicional para verificar tu identidad y proteger tus datos.</p>
+          <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Responderemos en un plazo máximo de quince (15) días hábiles. Si consideras que no atendimos tu solicitud correctamente, puedes presentar un reclamo ante la autoridad competente en materia de protección de datos en Venezuela.</p>
+        </div>
+      </section>
+
+      <section id="menores" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">12. Menores de edad</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa está dirigida a personas mayores de 18 años. No recopilamos conscientemente datos de menores. Si detectamos una cuenta asociada a un menor, la suspenderemos y eliminaremos la información correspondiente; si eres padre, madre o representante y adviertes esta situación, escríbenos para actuar de inmediato.</p>
+      </section>
+
+      <section id="enlaces" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">13. Enlaces a terceros</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">La Plataforma puede incluir enlaces a sitios de terceros. No somos responsables de sus políticas de privacidad ni de sus prácticas de tratamiento. Te recomendamos revisar sus condiciones antes de proporcionarles datos personales.</p>
+      </section>
+
+      <section id="cambios" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">14. Cambios a esta Política</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Podemos actualizar esta Política para reflejar cambios legales, técnicos o de funcionamiento. Publicaremos la versión vigente en esta página con su fecha de actualización y, cuando el cambio sea sustancial, lo comunicaremos por correo o mediante un aviso en la App.</p>
+      </section>
+
+      <section id="contacto-privacidad" class="scroll-mt-[110px] rounded-DEFAULT border-[1.5px] border-light-primary bg-light-primary-container/30 p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">15. Contacto</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Enmanuel Comercializadora, C.A. atiende las consultas y solicitudes relacionadas con la protección de datos personales en su correo oficial.</p>
+        <a href="mailto:eliecerdepablos@gmail.com" class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+          eliecerdepablos@gmail.com
+        </a>
+        <p class="font-label text-label-sm text-light-on-surface-variant">Enmanuel Comercializadora, C.A. · Maracaibo, Municipio Autónomo Maracaibo, Estado Zulia, Venezuela · Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, Tomo 9-A, N° 49.</p>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="border-t-[1.5px] border-light-outline-variant bg-light-surface-container-lowest">
+    <div class="max-w-[1360px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-sm">
+      <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">
+        © 2026 ResuelveYa. Operado por Enmanuel Comercializadora, C.A. (Reg. Mercantil Primero Edo. Zulia, Tomo 9-A, N° 49). Maracaibo, Venezuela. |
+        <a href="terms.html" class="underline hover:text-light-primary">Términos y Condiciones</a> |
+        <a href="privacy.html" class="underline hover:text-light-primary">Política de Privacidad</a> |
+        Contacto: <a href="mailto:eliecerdepablos@gmail.com" class="underline hover:text-light-primary">eliecerdepablos@gmail.com</a>
+      </p>
+      <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Enmanuel Comercializadora, C.A. — Compañía Anónima constituida bajo las leyes de la República Bolivariana de Venezuela. Domicilio fiscal y legal: Maracaibo, Municipio Autónomo Maracaibo, Estado Zulia. Representante legal: Eliecer José Depablos Miquilena, C.I. V-12.256.618.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

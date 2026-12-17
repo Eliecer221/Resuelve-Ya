@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Términos y Condiciones — ResuelveYa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#1E40AF',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#DDE1FF',
+            'light-on-primary-container': '#001453',
+            'light-secondary': '#BE0037',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFDADA',
+            'light-on-secondary-container': '#40000C',
+            'light-tertiary': '#0F766E',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#CCFBF1',
+            'light-on-tertiary-container': '#134E4A',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#410002',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#191C1E',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#D8DADC',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F2F4F6',
+            'light-surface-container': '#ECEEF0',
+            'light-surface-container-high': '#E6E8EA',
+            'light-surface-container-highest': '#E0E3E5',
+            'light-on-surface': '#191C1E',
+            'light-surface-variant': '#E1E1F2',
+            'light-on-surface-variant': '#444653',
+            'light-outline': '#757684',
+            'light-outline-variant': '#C4C5D5',
+            'light-inverse-surface': '#2D3133',
+            'light-inverse-on-surface': '#EFF1F3',
+            'dark-primary': '#B8C4FF',
+            'dark-on-primary': '#002584',
+            'dark-primary-container': '#1E40AF',
+            'dark-on-primary-container': '#DDE1FF',
+            'dark-secondary': '#FFB3B6',
+            'dark-on-secondary': '#68001A',
+            'dark-secondary-container': '#920028',
+            'dark-on-secondary-container': '#FFDADA',
+            'dark-tertiary': '#5EEAD4',
+            'dark-on-tertiary': '#042F2E',
+            'dark-tertiary-container': '#115E59',
+            'dark-on-tertiary-container': '#CCFBF1',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#101415',
+            'dark-on-background': '#E0E3E5',
+            'dark-surface': '#101415',
+            'dark-surface-dim': '#101415',
+            'dark-surface-bright': '#363A3B',
+            'dark-surface-container-lowest': '#0B0F10',
+            'dark-surface-container-low': '#191C1E',
+            'dark-surface-container': '#1D2022',
+            'dark-surface-container-high': '#272A2C',
+            'dark-surface-container-highest': '#323537',
+            'dark-on-surface': '#E0E3E5',
+            'dark-surface-variant': '#444653',
+            'dark-on-surface-variant': '#C4C5D5',
+            'dark-outline': '#8E909F',
+            'dark-outline-variant': '#444653',
+            'dark-inverse-surface': '#E0E3E5',
+            'dark-inverse-on-surface': '#2D3133',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '10px',
+            'lg': '14px',
+            'xl': '18px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Sora"', 'sans-serif'],
+            'headline': ['"Sora"', 'sans-serif'],
+            'title': ['"Sora"', 'sans-serif'],
+            'body': ['"Source Sans 3"', 'sans-serif'],
+            'label': ['"Source Sans 3"', 'sans-serif'],
+            'mono': ['"Roboto Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'surface-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    main[id], section[id] { scroll-margin-top: 160px; }
+    .task-card { min-height: 190px; }
+    .task-card[aria-pressed="true"] { border-color: #1E40AF; background-color: #F4F5FF; }
+  </style>
+</head>
+
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b-[1.5px] border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-page-margin h-[68px] flex items-center justify-between gap-gutter-lg">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="index.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+          <span class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+          </span>
+          <span class="font-headline text-headline-md text-light-on-surface tracking-tight">ResuelveYa</span>
+        </a>
+        <nav aria-label="Navegación legal" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="index.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs">Marketplace</a>
+          <a href="terms.html" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-gutter-xs">Términos y Condiciones</a>
+          <a href="privacy.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs">Política de Privacidad</a>
+        </nav>
+      </div>
+      <a href="index.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        Volver al marketplace
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-[900px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+    <div class="flex flex-col gap-gutter-sm">
+      <span class="font-label text-label-md text-light-primary uppercase tracking-wide">Legal · Documento 1 de 2</span>
+      <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface">Términos y Condiciones de Uso</h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant">Vigentes desde el 17 de diciembre de 2026. ResuelveYa es operado, administrado y respaldado legalmente por Enmanuel Comercializadora, C.A.</p>
+    </div>
+
+    <section aria-labelledby="operador-titulo" id="operador" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+      <h2 id="operador-titulo" class="font-headline text-headline-md text-light-on-surface">1. Identificación del operador</h2>
+      <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa (en adelante, «la Plataforma» o «la App») es un servicio digital operado, administrado y respaldado legalmente por Enmanuel Comercializadora, C.A., sociedad mercantil constituida como Compañía Anónima bajo las leyes de la República Bolivariana de Venezuela, con los siguientes datos de identificación:</p>
+      <dl class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest divide-y divide-light-outline-variant/60">
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Razón social</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Enmanuel Comercializadora, C.A.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Naturaleza jurídica</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Compañía Anónima constituida bajo las leyes de la República Bolivariana de Venezuela.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Registro mercantil</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, inscrita bajo el Tomo 9-A, Número 49, constante de 8 páginas, en fecha 06 de marzo de 2002.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Publicación</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Diario «El Boletín», 25 de julio de 2002, Planilla N° 73644.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Domicilio fiscal y legal</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Ciudad de Maracaibo, Municipio Autónomo Maracaibo, Estado Zulia, Venezuela.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Representante legal</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Eliecer José Depablos Miquilena, Presidente, C.I. V-12.256.618.</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Correo oficial</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant"><a class="underline hover:text-light-primary" href="mailto:eliecerdepablos@gmail.com">eliecerdepablos@gmail.com</a> (soporte y asuntos legales).</dd>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-gutter-xs sm:gap-gutter-md p-gutter-md">
+          <dt class="font-label text-label-md text-light-on-surface">Ley aplicable</dt>
+          <dd class="font-body text-body-md text-light-on-surface-variant">Leyes de la República Bolivariana de Venezuela, con sometimiento a la jurisdicción de los tribunales competentes de la ciudad de Maracaibo, Estado Zulia.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <nav aria-label="Contenido de los Términos" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md">
+      <p class="font-label text-label-md text-light-on-surface">Contenido</p>
+      <ol class="mt-gutter-sm grid grid-cols-1 sm:grid-cols-2 gap-x-gutter-lg gap-y-gutter-xs font-body text-body-md text-light-on-surface-variant">
+        <li><a class="hover:text-light-primary hover:underline" href="#operador">1. Identificación del operador</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#aceptacion">2. Aceptación de los Términos</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#servicio">3. Descripción del servicio</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#cuentas">4. Capacidad legal y cuentas</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#publicacion">5. Publicación de tareas</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#ofertas">6. Ofertas y selección del Resolver</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#pagos">7. Precios, tasa BCV y pagos</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#cliente">8. Obligaciones del Cliente</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#resolver">9. Obligaciones del Resolver</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#conducta">10. Conducta prohibida</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#contenido">11. Contenido del usuario</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#propiedad">12. Propiedad intelectual</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#terceros">13. Servicios de terceros</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#suspension">14. Suspensión y cancelación</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#responsabilidad">15. Limitación de responsabilidad</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#indemnidad">16. Indemnidad</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#datos">17. Datos personales</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#modificaciones">18. Modificaciones</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#nulidad">19. Nulidad parcial</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#jurisdiccion">20. Ley aplicable y jurisdicción</a></li>
+        <li><a class="hover:text-light-primary hover:underline" href="#contacto">21. Contacto</a></li>
+      </ol>
+    </nav>
+
+    <article class="flex flex-col gap-gutter-lg">
+
+      <section id="aceptacion" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">2. Aceptación de los Términos</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Al acceder, navegar, publicar una tarea, enviar una oferta o utilizar cualquier función de ResuelveYa, usted declara haber leído, entendido y aceptado estos Términos y Condiciones y la Política de Privacidad. La aceptación se manifiesta también mediante la casilla de aceptación que se muestra en los formularios de publicación y en los flujos de registro o inicio de sesión.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Si no está de acuerdo con estos Términos, debe abstenerse de utilizar la Plataforma. Estos Términos se celebran entre usted y Enmanuel Comercializadora, C.A., en su condición de operador de ResuelveYa.</p>
+      </section>
+
+      <section id="servicio" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">3. Descripción del servicio</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa es una plataforma digital de intermediación que conecta a personas que publican tareas («Clientes») con personas que ofrecen resolverlas («Resolvers»). La Plataforma permite, entre otras funciones:</p>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Publicar tareas con título, categoría, ciudad, descripción y rango de presupuesto.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Recibir, enviar y comparar ofertas con su mensaje y monto propuesto.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Consultar perfiles, calificaciones y tareas publicadas por otros usuarios.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Buscar y filtrar tareas por texto, categoría y ciudad.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Mostrar presupuestos en dólares con su referencia en bolívares a la tasa oficial del Banco Central de Venezuela (BCV).</span></li>
+        </ul>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa no ejecuta materialmente las tareas, no emplea a los Resolvers, no actúa como agencia de colocación ni como parte del contrato de servicio que se celebre entre Cliente y Resolver. La Plataforma tampoco garantiza que una tarea reciba ofertas, que un Resolver sea seleccionado ni la calidad del trabajo realizado.</p>
+      </section>
+
+      <section id="cuentas" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">4. Capacidad legal y cuentas</h2>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Para usar la Plataforma debe ser mayor de 18 años y tener capacidad legal para contratar conforme a la ley venezolana.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Los datos de perfil (nombre, ciudad, correo electrónico, calificaciones) deben ser veraces, exactos y mantenerse actualizados.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Las credenciales de acceso son personales e intransferibles. Usted es responsable de toda actividad realizada desde su cuenta.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>La condición de «Resolver verificado» acredita que se revisaron determinados datos o documentos; no constituye una garantía de idoneidad, solvencia ni resultado.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>ResuelveYa podrá solicitar información adicional de identificación para habilitar funciones transaccionales o para prevenir fraudes.</span></li>
+        </ul>
+      </section>
+
+      <section id="publicacion" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">5. Publicación de tareas</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">El Cliente es el único responsable de la información que publica. Las tareas deben describir de forma veraz el trabajo requerido, el lugar, las condiciones y el presupuesto estimado, y no pueden incluir:</p>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Servicios ilícitos, contrarios al orden público o a la moral, o que requieran habilitación legal no acreditada.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Contenido discriminatorio, amenazante, acosador, sexual, violento o que promueva actividades prohibidas.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Datos personales sensibles o información de terceros sin su autorización.</span></li>
+        </ul>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa puede revisar, moderar, rechazar o retirar cualquier publicación que incumpla estos Términos, sin que ello genere derecho a indemnización.</p>
+      </section>
+
+      <section id="ofertas" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">6. Ofertas y selección del Resolver</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">La oferta enviada por un Resolver constituye una propuesta vinculante durante el plazo indicado en la Plataforma o, en su defecto, durante quince (15) días continuos. El Cliente evalúa y selecciona libremente la oferta que considere conveniente y puede rechazar todas las recibidas.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Una vez aceptada una oferta, Cliente y Resolver acuerdan directamente el alcance, el plazo, la forma de pago y las demás condiciones del servicio. Se recomienda verificar la identidad de la contraparte, documentar el acuerdo por escrito y no realizar pagos anticipados sin las debidas garantías.</p>
+      </section>
+
+      <section id="pagos" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">7. Precios, tasa BCV y pagos</h2>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">payments</span><span>Los presupuestos se expresan en dólares de los Estados Unidos de América (USD) y se muestran con una referencia en bolívares calculada a la tasa oficial publicada por el Banco Central de Venezuela (BCV).</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">payments</span><span>La referencia en bolívares es informativa y se recalcula automáticamente. El monto definitivo en bolívares se determina al momento del pago, según la tasa oficial vigente para esa fecha.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">payments</span><span>Los medios de pago (pago móvil, efectivo, transferencia, Zelle, USDT u otros) son declarados por cada usuario. ResuelveYa no custodia fondos de terceros ni procesa pagos por cuenta de los usuarios, salvo que habilite un mecanismo de pago protegido, cuyas condiciones se informarán antes de confirmar la operación.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">payments</span><span>Cada usuario es responsable del cumplimiento de sus obligaciones fiscales (IVA, ISLR, tributos municipales), de su facturación y de la normativa cambiaria y de prevención de legitimación de capitales aplicable.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">payments</span><span>ResuelveYa podrá cobrar comisiones por el uso de funciones transaccionales. Cualquier comisión se informará de forma previa y clara antes de su aplicación.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">payments</span><span>La Plataforma no emite moneda virtual ni créditos internos. Si en el futuro incorpora saldos, créditos o monedas internas, se regirán por condiciones adicionales que el usuario deberá aceptar.</span></li>
+        </ul>
+      </section>
+
+      <section id="cliente" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">8. Obligaciones del Cliente</h2>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Describir la tarea con exactitud y mantener disponible la información necesaria para ejecutarla.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Pagar el precio acordado en el plazo y la forma convenidos.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Tratar al Resolver con respeto y calificar el servicio de buena fe al finalizar.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>No solicitar trabajos distintos de los publicados ni condiciones que contravengan la ley.</span></li>
+        </ul>
+      </section>
+
+      <section id="resolver" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">9. Obligaciones del Resolver</h2>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Ofrecer únicamente servicios que pueda prestar con la competencia, herramientas y habilitaciones requeridas.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Cumplir el alcance, el plazo y el precio ofertados, e informar de inmediato cualquier impedimento.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Mantener un trato respetuoso, proteger los bienes e información del Cliente y no divulgar datos a los que tenga acceso con ocasión del servicio.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">check</span><span>Emitir los comprobantes y cumplir sus obligaciones fiscales y de seguridad social cuando corresponda.</span></li>
+        </ul>
+      </section>
+
+      <section id="conducta" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">10. Conducta prohibida</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Está expresamente prohibido:</p>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Suplantar la identidad de otra persona, empresa o de ResuelveYa.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Publicar información falsa, engañosa o manipulada, o usar la Plataforma para fraudes y estafas.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Acosar, amenazar, difamar o discriminar a otros usuarios.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Enviar spam, comunicaciones masivas no solicitadas o usar la mensajería para fines ajenos al servicio.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Extraer, recolectar o publicar datos personales de otros usuarios sin autorización.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Intentar eludir controles, comisiones o límites de la Plataforma mediante pagos u operaciones fuera de ella.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Realizar ingeniería inversa, introducir malware, sobrecargar la infraestructura o acceder a sistemas sin autorización.</span></li>
+          <li class="flex gap-gutter-sm"><span class="material-symbols-outlined text-[18px] text-light-error shrink-0" aria-hidden="true">block</span><span>Usar la Plataforma para actividades ilícitas, incluyendo legitimación de capitales o financiamiento de actividades prohibidas.</span></li>
+        </ul>
+      </section>
+
+      <section id="contenido" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">11. Contenido del usuario y licencia</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Usted conserva la titularidad del contenido que publica (tareas, descripciones, ofertas, mensajes, imágenes y calificaciones). Al publicarlo, otorga a Enmanuel Comercializadora, C.A. una licencia no exclusiva, gratuita, transferible y limitada al territorio donde opera la Plataforma, para alojar, reproducir, adaptar y mostrar dicho contenido con la única finalidad de prestar y promover el servicio.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Usted garantiza que cuenta con los derechos necesarios sobre el contenido y que este no infringe derechos de terceros. La licencia finaliza cuando elimina el contenido o su cuenta, salvo las copias de respaldo y los registros que deban conservarse por obligaciones legales.</p>
+      </section>
+
+      <section id="propiedad" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">12. Propiedad intelectual</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">La marca ResuelveYa, el nombre comercial, el logotipo, el diseño de la interfaz, los textos, el código fuente, la base de datos y los elementos gráficos son propiedad de Enmanuel Comercializadora, C.A. o se utilizan con autorización. Se concede al usuario una licencia personal, limitada, revocable y no exclusiva para usar la Plataforma conforme a estos Términos.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Queda prohibida la reproducción, distribución, modificación, comunicación pública o explotación comercial de dichos elementos sin autorización previa y por escrito del operador.</p>
+      </section>
+
+      <section id="terceros" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">13. Servicios y contenidos de terceros</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">La Plataforma puede apoyarse en servicios de terceros, como proveedores de alojamiento, tipografías, mapas o la fuente pública de la tasa oficial del BCV, y puede contener enlaces a sitios externos. Enmanuel Comercializadora, C.A. no controla ni responde por las prácticas, contenidos o disponibilidad de esos terceros. El uso de un servicio externo se rige por sus propios términos.</p>
+      </section>
+
+      <section id="suspension" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">14. Suspensión y cancelación</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">ResuelveYa podrá suspender, restringir o cancelar una cuenta, publicación u oferta, de forma temporal o definitiva, cuando existan indicios de incumplimiento de estos Términos, fraude, suplantación, abuso, reincidencia en malas calificaciones o requerimiento de autoridad competente. Cuando sea posible, se notificará al usuario por el correo registrado.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">El usuario puede solicitar la cancelación de su cuenta en cualquier momento escribiendo a <a class="underline hover:text-light-primary" href="mailto:eliecerdepablos@gmail.com">eliecerdepablos@gmail.com</a>. La cancelación no extingue las obligaciones pendientes ni la responsabilidad por hechos anteriores.</p>
+      </section>
+
+      <section id="responsabilidad" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">15. Exclusión y limitación de responsabilidad</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">La Plataforma se presta «tal cual» y «según disponibilidad». Enmanuel Comercializadora, C.A. no garantiza la disponibilidad ininterrumpida del servicio, la ausencia de errores, la exactitud de la información publicada por los usuarios ni el resultado de los servicios contratados entre ellos.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">En la máxima medida permitida por la ley, el operador no será responsable por daños indirectos, incidentales, especiales o consecuenciales, lucro cesante, pérdida de datos o daños derivados de la conducta de Clientes o Resolvers. La responsabilidad total del operador, por cualquier causa, se limita al monto de las comisiones efectivamente pagadas por el usuario en los tres (3) meses anteriores al hecho.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Nada en esta cláusula limita la responsabilidad por dolo o culpa grave, ni los derechos que la normativa venezolana de protección al consumidor reconozca al usuario.</p>
+      </section>
+
+      <section id="indemnidad" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">16. Indemnidad</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">El usuario mantendrá indemne a Enmanuel Comercializadora, C.A., a sus representantes y empleados frente a reclamaciones, sanciones, daños o gastos (incluidos honorarios razonables de abogados) derivados de su uso de la Plataforma, del contenido que publique o del incumplimiento de estos Términos o de la ley.</p>
+      </section>
+
+      <section id="datos" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">17. Protección de datos personales</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">El tratamiento de los datos personales se rige por la Política de Privacidad de ResuelveYa, disponible en <a class="underline hover:text-light-primary" href="privacy.html">privacy.html</a>. El responsable del tratamiento es Enmanuel Comercializadora, C.A., con domicilio en Maracaibo, Estado Zulia, y correo de contacto <a class="underline hover:text-light-primary" href="mailto:eliecerdepablos@gmail.com">eliecerdepablos@gmail.com</a>.</p>
+      </section>
+
+      <section id="modificaciones" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">18. Modificaciones y comunicaciones</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Enmanuel Comercializadora, C.A. podrá modificar estos Términos para adaptarlos a cambios legales, técnicos o de negocio. Las modificaciones sustanciales se comunicarán mediante aviso en la Plataforma o al correo registrado con al menos diez (10) días continuos de antelación. El uso continuado del servicio después de la entrada en vigencia implica la aceptación de la nueva versión.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Las comunicaciones oficiales se realizarán por escrito al correo electrónico registrado o mediante avisos dentro de la App, y se considerarán recibidas el día de su envío o publicación.</p>
+      </section>
+
+      <section id="nulidad" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">19. Nulidad parcial y no renuncia</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Si alguna cláusula de estos Términos fuese declarada nula o inejecutable, las demás conservarán plena vigencia y la cláusula afectada se interpretará en la forma que mejor refleje la intención de las partes y la ley aplicable. La falta de ejercicio de un derecho por parte del operador no constituye renuncia al mismo.</p>
+      </section>
+
+      <section id="jurisdiccion" class="scroll-mt-[110px] flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">20. Ley aplicable y jurisdicción</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Estos Términos se rigen por las leyes de la República Bolivariana de Venezuela. Cualquier controversia derivada de su interpretación o ejecución se someterá a la jurisdicción de los tribunales competentes de la ciudad de Maracaibo, Estado Zulia, Venezuela, sin perjuicio de las normas de protección al consumidor que resulten aplicables.</p>
+      </section>
+
+      <section id="contacto" class="scroll-mt-[110px] rounded-DEFAULT border-[1.5px] border-light-primary bg-light-primary-container/30 p-gutter-lg flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-headline-md text-light-on-surface">21. Contacto</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant leading-relaxed">Para consultas sobre estos Términos, reclamos o notificaciones legales, escriba a Enmanuel Comercializadora, C.A. Indique en el asunto el motivo de su comunicación para agilizar la respuesta.</p>
+        <a href="mailto:eliecerdepablos@gmail.com" class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+          eliecerdepablos@gmail.com
+        </a>
+        <p class="font-label text-label-sm text-light-on-surface-variant">Enmanuel Comercializadora, C.A. · Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, Tomo 9-A, N° 49 · Maracaibo, Estado Zulia, Venezuela.</p>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="border-t-[1.5px] border-light-outline-variant bg-light-surface-container-lowest">
+    <div class="max-w-[1360px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-sm">
+      <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">
+        © 2026 ResuelveYa. Operado por Enmanuel Comercializadora, C.A. (Reg. Mercantil Primero Edo. Zulia, Tomo 9-A, N° 49). Maracaibo, Venezuela. |
+        <a href="terms.html" class="underline hover:text-light-primary">Términos y Condiciones</a> |
+        <a href="privacy.html" class="underline hover:text-light-primary">Política de Privacidad</a> |
+        Contacto: <a href="mailto:eliecerdepablos@gmail.com" class="underline hover:text-light-primary">eliecerdepablos@gmail.com</a>
+      </p>
+      <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Enmanuel Comercializadora, C.A. — Compañía Anónima constituida bajo las leyes de la República Bolivariana de Venezuela. Domicilio fiscal y legal: Maracaibo, Municipio Autónomo Maracaibo, Estado Zulia. Representante legal: Eliecer José Depablos Miquilena, C.I. V-12.256.618.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -203,6 +203,11 @@ const detailTemplate = (task) => {
           <span class="font-label text-label-md text-light-on-surface">Mensaje para el cliente</span>
           <textarea id="offer-message" name="message" rows="2" required placeholder="Cuéntale cómo resolverás la tarea y tu disponibilidad." class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md resize-none focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></textarea>
         </label>
+        <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Al enviar tu oferta aceptas los
+          <a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-light-primary">Términos y Condiciones</a> y la
+          <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-light-primary">Política de Privacidad</a>
+          de Enmanuel Comercializadora, C.A.
+        </p>
         <div class="flex justify-end gap-gutter-sm">
           <button type="button" data-action="cancel-offer" class="px-gutter-md py-gutter-xs min-h-[36px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container">Cancelar</button>
           <button type="submit" class="px-gutter-md py-gutter-xs min-h-[36px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95">Enviar oferta</button>
@@ -474,6 +479,7 @@ els.form.addEventListener('submit', (event) => {
   else if (description.length < 20) error = 'Describe la tarea con al menos 20 caracteres.';
   else if (!budgetMin || !budgetMax) error = 'Indica un presupuesto mínimo y máximo.';
   else if (budgetMax < budgetMin) error = 'El presupuesto máximo debe ser mayor o igual al mínimo.';
+  else if (!data.get('legal')) error = 'Debes aceptar los Términos y Condiciones y la Política de Privacidad para publicar.';
 
   if (error) {
     els.formError.textContent = error;

@@ -39,3 +39,12 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - Works with no setup: `localBrain()` parses Spanish commands (create, delete, budget edit, urgency, rate, stats, listing) and runs the same tools the model would call.
 - Optional LLM: set an OpenAI key in the copilot settings modal. The key is stored only in `localStorage` and used for `chat/completions` with function calling (`TOOLS` in `admin.js`).
 - Both paths execute through `runTool()`, so every action is validated and persisted the same way.
+
+## Legal
+
+- `terms.html` y `privacy.html` son páginas estáticas con el mismo head (tokens de Tailwind) que el marketplace.
+- Operador en todos los documentos: Enmanuel Comercializadora, C.A., Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, Tomo 9-A, N° 49, 06/03/2002; domicilio en Maracaibo, Estado Zulia; representante legal Eliecer José Depablos Miquilena (C.I. V-12.256.618); contacto eliecerdepablos@gmail.com.
+- El aviso legal del pie se repite en `index.html`, `admin.html`, `terms.html` y `privacy.html`. Mantén el texto y el orden exactos: © 2026 ResuelveYa · operador · registro · Maracaibo · enlaces a Términos, Privacidad y correo.
+- El formulario de publicación exige aceptar los Términos (`name="legal"`); `app.js` valida esa casilla y muestra el error en `#form-error`. El compositor de ofertas muestra la leyenda con enlaces.
+- No hay registro con contraseña todavía: cuando se implemente, reutiliza el bloque de aceptación del modal de publicación.
+- Si cambian los datos societarios, actualiza las cuatro páginas y la fecha de vigencia.

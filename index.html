@@ -414,6 +414,14 @@
           <textarea name="description" required rows="4" maxlength="400" placeholder="Detalla el trabajo, materiales y horarios disponibles." class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md resize-none focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></textarea>
         </label>
 
+        <label class="flex items-start gap-gutter-sm rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-sm font-body text-body-md text-light-on-surface-variant">
+          <input name="legal" type="checkbox" required class="mt-1 shrink-0 rounded-sm border-light-outline-variant text-light-primary focus:ring-light-primary">
+          <span>Al continuar o registrarte, aceptas nuestros
+            <a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-light-primary">Términos y Condiciones</a> y
+            <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-light-primary">Política de Privacidad</a>
+            operados por Enmanuel Comercializadora, C.A.</span>
+        </label>
+
         <p id="form-error" hidden class="font-body text-body-md text-light-error"></p>
 
         <div class="flex flex-col sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-xs">
@@ -434,6 +442,18 @@
     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
     <span id="toast-message"></span>
   </div>
+
+  <footer class="border-t-[1.5px] border-light-outline-variant bg-light-surface-container-lowest">
+    <div class="max-w-[1360px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-sm">
+      <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">
+        © 2026 ResuelveYa. Operado por Enmanuel Comercializadora, C.A. (Reg. Mercantil Primero Edo. Zulia, Tomo 9-A, N° 49). Maracaibo, Venezuela. |
+        <a href="terms.html" class="underline hover:text-light-primary">Términos y Condiciones</a> |
+        <a href="privacy.html" class="underline hover:text-light-primary">Política de Privacidad</a> |
+        Contacto: <a href="mailto:eliecerdepablos@gmail.com" class="underline hover:text-light-primary">eliecerdepablos@gmail.com</a>
+      </p>
+      <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Enmanuel Comercializadora, C.A. — Compañía Anónima constituida bajo las leyes de la República Bolivariana de Venezuela. Domicilio fiscal y legal: Maracaibo, Municipio Autónomo Maracaibo, Estado Zulia. Representante legal: Eliecer José Depablos Miquilena, C.I. V-12.256.618.</p>
+    </div>
+  </footer>
 
   <script src="data.js"></script>
   <script src="store.js"></script>
