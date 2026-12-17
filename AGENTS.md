@@ -100,3 +100,10 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - `pwa.js` registra el service worker, captura `beforeinstallprompt` y muestra `#btn-install-app`; en iOS (o sin prompt) muestra `#install-hint` con las instrucciones de "Añadir a pantalla de inicio".
 - `server.py` declara `.webmanifest` como `application/manifest+json` y lo marca `no-store`; sin ese MIME el navegador rechaza el manifest.
 - Publicar: con esto la app se instala desde el navegador sin Play Console, sin cuota y sin los 12 testers.
+
+## Materiales para Google Play
+
+- `store/feature-graphic.png` (1024×500) y `store/phone-1..3.png` (1236×2745) son los assets de la ficha. Se regeneran con Pillow y Chromium headless:
+  `chromium --headless=new --window-size=412,915 --force-device-scale-factor=3 --virtual-time-budget=9000 --screenshot=store/phone-1.png http://127.0.0.1:12000/index.html`
+- El botón "Instalar app" es solo ícono por debajo de `sm`; con texto completo se desbordaba el header a 412 px.
+- Ícono de tienda: `icons/icon-512.png` (512×512 PNG de 32 bits).
