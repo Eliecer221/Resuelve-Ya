@@ -43,8 +43,8 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 ## Legal
 
 - `terms.html` y `privacy.html` son páginas estáticas con el mismo head (tokens de Tailwind) que el marketplace.
-- Operador en todos los documentos: Enmanuel Comercializadora, C.A., Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, Tomo 9-A, N° 49, 06/03/2002; domicilio en Maracaibo, Estado Zulia; representante legal Eliecer José Depablos Miquilena (C.I. V-12.256.618); contacto eliecerdepablos@gmail.com.
-- El aviso legal del pie se repite en `index.html`, `admin.html`, `terms.html` y `privacy.html`. Mantén el texto y el orden exactos: © 2026 ResuelveYa · operador · registro · Maracaibo · enlaces a Términos, Privacidad y correo.
+- Operador en todos los documentos: Enmanuel Comercializadora, C.A., RIF J-29821056-7, Registro Mercantil Primero de la Circunscripción Judicial del Estado Zulia, Tomo 9-A, N° 49, 06/03/2002; domicilio fiscal Av. 10 con Calle 89B, Sector Veritas, Maracaibo, Estado Zulia; representante legal Eliecer José Depablos Miquilena (C.I. V-12.256.618); correos enmanuelcomercializadora@gmail.com (corporativo) y eliecerdepablos@gmail.com (soporte y asuntos legales).
+- El aviso legal del pie se repite en `index.html`, `admin.html`, `terms.html` y `privacy.html`. Mantén el texto y el orden exactos: © 2026 ResuelveYa · operador · RIF · registro · Maracaibo · enlaces a Términos, Privacidad y correo corporativo.
 - El formulario de publicación exige aceptar los Términos (`name="legal"`); `app.js` valida esa casilla y muestra el error en `#form-error`. El compositor de ofertas muestra la leyenda con enlaces.
 - No hay registro con contraseña todavía: cuando se implemente, reutiliza el bloque de aceptación del modal de publicación.
 - Si cambian los datos societarios, actualiza las cuatro páginas y la fecha de vigencia.

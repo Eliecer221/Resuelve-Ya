@@ -206,7 +206,7 @@ const detailTemplate = (task) => {
         <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Al enviar tu oferta aceptas los
           <a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-light-primary">Términos y Condiciones</a> y la
           <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-light-primary">Política de Privacidad</a>
-          de Enmanuel Comercializadora, C.A.
+          de Enmanuel Comercializadora, C.A. (RIF: J-29821056-7).
         </p>
         <div class="flex justify-end gap-gutter-sm">
           <button type="button" data-action="cancel-offer" class="px-gutter-md py-gutter-xs min-h-[36px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container">Cancelar</button>
