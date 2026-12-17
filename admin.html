@@ -183,9 +183,10 @@
           <span class="font-headline text-headline-md text-light-on-surface tracking-tight">ResuelveYa</span>
         </a>
         <span class="hidden sm:block h-6 w-px bg-light-outline-variant" aria-hidden="true"></span>
-        <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
-          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">admin_panel_settings</span>
-          Administración
+        <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm max-w-[300px]">
+          <span class="material-symbols-outlined text-[14px] shrink-0" aria-hidden="true">verified_user</span>
+          <span id="admin-email" class="truncate">eliecerdepablos@gmail.com</span>
+          <span class="opacity-70 shrink-0">· Administrador</span>
         </span>
       </div>
       <div class="flex items-center gap-gutter-sm">
@@ -205,7 +206,7 @@
     <div class="flex flex-wrap items-end justify-between gap-gutter-md">
       <div>
         <h1 class="font-headline text-headline-lg text-light-on-surface">Centro de control</h1>
-        <p class="font-body text-body-md text-light-on-surface-variant">Gestiona tareas y la tasa BCV, o pídeselo al copiloto IA.</p>
+        <p class="font-body text-body-md text-light-on-surface-variant">Gestiona tareas, precios y contabilidad, o pídeselo al asistente IA.</p>
       </div>
       <button id="btn-new-task" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
         <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
@@ -270,6 +271,140 @@
           </div>
           <div id="admin-task-list" class="border-t border-light-outline-variant/60"></div>
         </section>
+
+        <section id="pricing" aria-labelledby="pricing-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 id="pricing-title" class="font-title text-title-lg text-light-on-surface">Precios y tarifas</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Comisión, impuestos y topes por categoría. Se guardan en este navegador y se reflejan en el marketplace.</p>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
+              Panel de precios
+            </span>
+          </div>
+
+          <form id="pricing-form" class="flex flex-wrap items-end gap-gutter-sm" novalidate>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Comisión (%)</span>
+              <input id="pricing-commission" name="commissionPct" type="number" min="0" max="60" step="0.5" class="w-24 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">IVA sobre comisión (%)</span>
+              <input id="pricing-iva" name="ivaPct" type="number" min="0" max="30" step="1" class="w-24 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">IGTF en divisa (%)</span>
+              <input id="pricing-igtf" name="igtfPct" type="number" min="0" max="10" step="0.5" class="w-24 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Mínimo por tarea (USD)</span>
+              <input id="pricing-min" name="minBudget" type="number" min="1" step="1" class="w-28 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Redondeo de precios</span>
+              <select id="pricing-rounding" name="rounding" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <option value="none">Sin redondeo</option>
+                <option value="0.5">A 0,50 USD</option>
+                <option value="1">A 1 USD</option>
+                <option value="5">A 5 USD</option>
+              </select>
+            </label>
+            <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              Guardar tarifas
+            </button>
+          </form>
+
+          <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-sm">
+            <p class="font-label text-label-md text-light-on-surface">Ajuste masivo de presupuestos</p>
+            <div class="flex flex-wrap items-end gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Variación (%)</span>
+                <input id="adjust-pct" type="number" step="1" value="10" class="w-24 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant">Alcance</span>
+                <select id="adjust-scope" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <option value="all">Todas las categorías</option>
+                  <option value="Hogar y reparaciones">Hogar y reparaciones</option>
+                  <option value="Fletes y mudanzas">Fletes y mudanzas</option>
+                  <option value="Digital y diseño">Digital y diseño</option>
+                  <option value="Limpieza">Limpieza</option>
+                  <option value="Clases y asesorías">Clases y asesorías</option>
+                </select>
+              </label>
+              <button id="apply-adjust" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-primary text-light-primary font-label text-label-md hover:bg-light-primary-container/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_up</span>
+                Aplicar ajuste
+              </button>
+            </div>
+            <p id="adjust-hint" class="font-label text-label-sm text-light-on-surface-variant">Aumenta o reduce los presupuestos publicados. El mínimo por tarea se respeta siempre.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface">Simulador de precio</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">payments</span>
+                  <input id="sim-usd" type="number" min="1" step="1" value="100" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                </div>
+              </label>
+              <dl id="sim-output" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs font-body text-body-md"></dl>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-label text-label-md text-light-on-surface">Topes por categoría (USD)</p>
+              <div id="category-prices" class="flex flex-col gap-gutter-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="accounting" aria-labelledby="accounting-title" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 id="accounting-title" class="font-title text-title-lg text-light-on-surface">Contabilidad</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Pagos registrados, comisiones, IVA e IGTF acumulados.</p>
+            </div>
+            <button id="export-ledger" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-sm min-h-[36px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+              Exportar CSV
+            </button>
+          </div>
+
+          <div id="accounting-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm"></div>
+
+          <form id="payment-form" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-wrap items-end gap-gutter-sm" novalidate>
+            <label class="flex flex-col gap-gutter-xs min-w-[200px] flex-1">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Tarea</span>
+              <select id="payment-task" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Monto (USD)</span>
+              <input id="payment-amount" type="number" min="1" step="1" placeholder="120" class="w-28 w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Método</span>
+              <select id="payment-method" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                <option value="Pago Móvil">Pago Móvil</option>
+                <option value="Transferencia">Transferencia</option>
+                <option value="Efectivo">Efectivo</option>
+                <option value="Zelle">Zelle</option>
+                <option value="USDT">USDT</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Fecha</span>
+              <input id="payment-date" type="date" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+            <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">receipt_long</span>
+              Registrar pago
+            </button>
+          </form>
+
+          <div id="ledger-list" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant overflow-x-auto"></div>
+        </section>
       </div>
 
       <aside class="lg:col-span-5 lg:sticky lg:top-[92px]">
@@ -280,8 +415,8 @@
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">smart_toy</span>
               </span>
               <div class="flex flex-col">
-                <h2 id="ai-title" class="font-title text-title-md text-light-on-surface">Copiloto IA</h2>
-                <span id="ai-mode" class="font-label text-label-sm text-light-on-surface-variant">Modo local · comandos en español</span>
+                <h2 id="ai-title" class="font-title text-title-md text-light-on-surface">Asistente IA</h2>
+                <span id="ai-mode" class="font-label text-label-sm text-light-on-surface-variant">Administración y contaduría · modo local</span>
               </div>
             </div>
             <button id="ai-settings-btn" type="button" aria-label="Configurar el copiloto" class="w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
@@ -401,6 +536,11 @@
         </label>
         <p class="font-label text-label-sm text-light-on-surface-variant">La clave se guarda solo en este navegador (localStorage) y se usa únicamente para llamar al modelo.</p>
         <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
+          <p class="font-label text-label-sm text-light-on-surface">Cuenta administradora</p>
+          <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">eliecerdepablos@gmail.com · Administrador · Eliecer José Depablos Miquilena, C.I. V-12.256.618</p>
+          <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Permisos: tareas, precios, tasa BCV, contabilidad y copiloto.</p>
+        </div>
+        <div class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-low p-gutter-sm flex flex-col gap-gutter-xs">
           <p class="font-label text-label-sm text-light-on-surface">Acerca de ResuelveYa</p>
           <p class="font-label text-label-sm text-light-on-surface-variant leading-relaxed">Operado por Enmanuel Comercializadora, C.A. · RIF J-29821056-7 (Reg. Mercantil Primero Edo. Zulia, Tomo 9-A, N° 49). Av. 10 con Calle 89B, Sector Veritas, Maracaibo, Venezuela.</p>
           <p class="font-label text-label-sm text-light-on-surface-variant">
@@ -435,8 +575,8 @@
     </div>
   </footer>
 
-  <script src="data.js"></script>
-  <script src="store.js"></script>
-  <script src="admin.js"></script>
+  <script src="data.js?v=20261217"></script>
+  <script src="store.js?v=20261217"></script>
+  <script src="admin.js?v=20261217"></script>
 </body>
 </html>

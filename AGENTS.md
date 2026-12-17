@@ -48,3 +48,13 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 - El formulario de publicación exige aceptar los Términos (`name="legal"`); `app.js` valida esa casilla y muestra el error en `#form-error`. El compositor de ofertas muestra la leyenda con enlaces.
 - No hay registro con contraseña todavía: cuando se implemente, reutiliza el bloque de aceptación del modal de publicación.
 - Si cambian los datos societarios, actualiza las cuatro páginas y la fecha de vigencia.
+
+## Administración, precios y contabilidad
+
+- Administrador de la app: `eliecerdepablos@gmail.com` (Eliecer José Depablos Miquilena). Se define en `DEFAULT_ADMIN` de `store.js` y se muestra en la cabecera del panel y en Ajustes del asistente.
+- `Store.getPricing()` guarda comisión, IVA sobre la comisión, IGTF para divisas, presupuesto mínimo, redondeo y topes por categoría bajo la clave `resuelveya.state.v1`.
+- `Store.getLedger()` guarda los pagos registrados con una foto de las tarifas y de la tasa BCV del momento; no recalcules pagos históricos con tarifas nuevas.
+- El panel `#pricing` permite editar tarifas, ajustar todos los presupuestos por porcentaje y simular el desglose. El ajuste masivo respeta el mínimo y redondea según la configuración.
+- El panel `#accounting` registra pagos, calcula comisión, IVA e IGTF, muestra KPIs y exporta CSV. El IVA se calcula sobre la comisión, no sobre el monto de la tarea.
+- El asistente (`admin.js`) entiende: "comisión 12%", "sube los precios 10%", "registra un pago de $120 de la mudanza", "¿cuánto hemos facturado?", "exporta la contabilidad". Las herramientas equivalentes son `configurar_tarifas`, `ajustar_precios`, `registrar_pago`, `reporte_contable` y `exportar_contabilidad`.
+- Los scripts locales llevan `?v=` para invalidar la caché del navegador; sube la versión al desplegar cambios de JS.

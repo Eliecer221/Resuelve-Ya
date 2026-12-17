@@ -5,6 +5,9 @@ const STORAGE_KEY = 'resuelveya.state.v1';
 const state = {
   tasks: window.Store.getTasks(),
   rate: window.Store.getRate(),
+  pricing: window.Store.getPricing(),
+  ledger: window.Store.getLedger(),
+  admin: window.Store.getAdmin(),
   search: '',
   chat: [],
   busy: false,
@@ -36,6 +39,28 @@ const els = {
   suggestions: document.getElementById('chat-suggestions'),
   toast: document.getElementById('toast'),
   toastMessage: document.getElementById('toast-message'),
+  adminEmail: document.getElementById('admin-email'),
+  pricingForm: document.getElementById('pricing-form'),
+  pricingCommission: document.getElementById('pricing-commission'),
+  pricingIva: document.getElementById('pricing-iva'),
+  pricingIgtf: document.getElementById('pricing-igtf'),
+  pricingMin: document.getElementById('pricing-min'),
+  pricingRounding: document.getElementById('pricing-rounding'),
+  categoryPrices: document.getElementById('category-prices'),
+  adjustPct: document.getElementById('adjust-pct'),
+  adjustScope: document.getElementById('adjust-scope'),
+  adjustBtn: document.getElementById('apply-adjust'),
+  adjustHint: document.getElementById('adjust-hint'),
+  simUsd: document.getElementById('sim-usd'),
+  simOutput: document.getElementById('sim-output'),
+  accountingKpis: document.getElementById('accounting-kpis'),
+  paymentForm: document.getElementById('payment-form'),
+  paymentTask: document.getElementById('payment-task'),
+  paymentAmount: document.getElementById('payment-amount'),
+  paymentMethod: document.getElementById('payment-method'),
+  paymentDate: document.getElementById('payment-date'),
+  ledgerList: document.getElementById('ledger-list'),
+  exportLedger: document.getElementById('export-ledger'),
 };
 
 const esc = (value) =>
@@ -82,6 +107,8 @@ const persist = () => window.Store.saveTasks(state.tasks);
 const syncState = () => {
   state.tasks = window.Store.getTasks();
   state.rate = window.Store.getRate();
+  state.pricing = window.Store.getPricing();
+  state.ledger = window.Store.getLedger();
   render();
 };
 
@@ -161,10 +188,247 @@ const renderRate = () => {
   els.headerRate.textContent = `BCV: Bs. ${rateText()}`;
 };
 
+
+/* ---------- Pricing ---------- */
+
+const money = (value) =>
+  `$${new Intl.NumberFormat('es-VE', { maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
+
+const priceStep = () => ({ none: 0, '0.5': 0.5, '1': 1, '5': 5 }[state.pricing.rounding] || 0);
+
+const roundPrice = (value) => {
+  const step = priceStep();
+  const numeric = Number(value) || 0;
+  if (!step) return Math.round(numeric);
+  return Math.round(numeric / step) * step;
+};
+
+const priceBreakdown = (amountUsd, method = 'Pago Móvil') => {
+  const amount = Math.max(0, Number(amountUsd) || 0);
+  const commission = (amount * state.pricing.commissionPct) / 100;
+  const iva = (commission * state.pricing.ivaPct) / 100;
+  const igtf = /zelle|usdt/i.test(method) ? (amount * state.pricing.igtfPct) / 100 : 0;
+  return { amount, commission, iva, igtf, total: amount + commission + iva + igtf, net: amount - commission };
+};
+
+const renderSimulator = () => {
+  const breakdown = priceBreakdown(els.simUsd.value);
+  const rows = [
+    ['Precio de la tarea', money(breakdown.amount)],
+    ['Equivalente BCV', bs(breakdown.amount)],
+    [`Comisión ResuelveYa (${state.pricing.commissionPct}%)`, money(breakdown.commission)],
+    [`IVA (${state.pricing.ivaPct}% sobre la comisión)`, money(breakdown.iva)],
+    ['Total al cliente', `${money(breakdown.total)} · ${bs(breakdown.total)}`],
+    ['Neto para el Resolver', money(breakdown.net)],
+  ];
+  els.simOutput.innerHTML = rows.map(([label, value]) => `
+    <div class="flex items-center justify-between gap-gutter-sm">
+      <dt class="font-label text-label-sm text-light-on-surface-variant">${esc(label)}</dt>
+      <dd class="font-mono text-[13px] text-light-on-surface text-right">${value}</dd>
+    </div>`).join('');
+};
+
+const renderPricing = () => {
+  const pricing = state.pricing;
+  els.pricingCommission.value = pricing.commissionPct;
+  els.pricingIva.value = pricing.ivaPct;
+  els.pricingIgtf.value = pricing.igtfPct;
+  els.pricingMin.value = pricing.minBudget;
+  els.pricingRounding.value = pricing.rounding;
+  els.adjustHint.textContent = `Aumenta o reduce los presupuestos publicados. Mínimo por tarea: ${money(pricing.minBudget)}.`;
+
+  const inputClass = 'w-full rounded-sm border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1 font-mono text-[12px] focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none';
+  els.categoryPrices.innerHTML = CATEGORIES.map((category) => {
+    const limits = pricing.categories[category] || { min: 0, max: 0 };
+    return `
+      <div class="grid grid-cols-[1fr_64px_64px] items-center gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface truncate">${esc(category)}</span>
+        <input data-price-min="${esc(category)}" type="number" min="0" step="1" value="${limits.min}" aria-label="Mínimo de ${esc(category)}" class="${inputClass}">
+        <input data-price-max="${esc(category)}" type="number" min="0" step="1" value="${limits.max}" aria-label="Máximo de ${esc(category)}" class="${inputClass}">
+      </div>`;
+  }).join('');
+
+  renderSimulator();
+};
+
+const savePricingFromForm = (event) => {
+  event.preventDefault();
+  const next = {
+    ...state.pricing,
+    commissionPct: Math.min(60, Math.max(0, Number(els.pricingCommission.value) || 0)),
+    ivaPct: Math.min(30, Math.max(0, Number(els.pricingIva.value) || 0)),
+    igtfPct: Math.min(10, Math.max(0, Number(els.pricingIgtf.value) || 0)),
+    minBudget: Math.max(1, Math.round(Number(els.pricingMin.value) || 1)),
+    rounding: els.pricingRounding.value,
+  };
+  state.pricing = next;
+  window.Store.savePricing(next);
+  renderPricing();
+  renderAccounting();
+  showToast('Tarifas guardadas');
+};
+
+const applyAdjustment = (pct, scope = 'all') => {
+  const factor = 1 + Number(pct) / 100;
+  if (!Number.isFinite(factor) || factor <= 0) return { touched: 0, invalid: true };
+  let touched = 0;
+  state.tasks.forEach((task) => {
+    if (scope !== 'all' && task.category !== scope) return;
+    const min = Math.max(state.pricing.minBudget, roundPrice(task.budgetMin * factor));
+    const max = Math.max(min, roundPrice(task.budgetMax * factor));
+    task.budgetMin = min;
+    task.budgetMax = max;
+    touched += 1;
+  });
+  persist();
+  render();
+  return { touched, invalid: false };
+};
+
+/* ---------- Accounting ---------- */
+
+const ledgerTotals = () =>
+  state.ledger.reduce((acc, entry) => {
+    acc.amount += Number(entry.amountUsd) || 0;
+    acc.commission += Number(entry.commissionUsd) || 0;
+    acc.iva += Number(entry.ivaUsd) || 0;
+    acc.igtf += Number(entry.igtfUsd) || 0;
+    acc.count += 1;
+    return acc;
+  }, { amount: 0, commission: 0, iva: 0, igtf: 0, count: 0 });
+
+const renderPaymentTasks = () => {
+  const current = els.paymentTask.value;
+  els.paymentTask.innerHTML = state.tasks
+    .map((task) => `<option value="${task.id}">${esc(task.id)} · ${esc(task.title)}</option>`)
+    .join('');
+  if (state.tasks.some((task) => task.id === current)) els.paymentTask.value = current;
+};
+
+const addPayment = ({ taskId, amountUsd, method = 'Pago Móvil', date, concept }) => {
+  const amount = Number(amountUsd);
+  if (!(amount > 0)) return null;
+  const task = findTask(taskId);
+  const breakdown = priceBreakdown(amount, method);
+  const entry = {
+    id: window.Store.nextPaymentId(state.ledger),
+    date: date || new Date().toISOString().slice(0, 10),
+    taskId: task ? task.id : '',
+    concept: concept || (task ? task.title : 'Pago manual'),
+    method,
+    amountUsd: breakdown.amount,
+    commissionUsd: breakdown.commission,
+    ivaUsd: breakdown.iva,
+    igtfUsd: breakdown.igtf,
+    totalUsd: breakdown.total,
+    rate: state.rate.value,
+    commissionPct: state.pricing.commissionPct,
+    ivaPct: state.pricing.ivaPct,
+    igtfPct: state.pricing.igtfPct,
+  };
+  state.ledger.unshift(entry);
+  window.Store.saveLedger(state.ledger);
+  renderAccounting();
+  return entry;
+};
+
+const ledgerRow = (entry) => `
+  <tr class="border-t border-light-outline-variant/60">
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface-variant whitespace-nowrap">${esc(entry.date)}</td>
+    <td class="px-gutter-sm py-gutter-sm min-w-[180px]">
+      <span class="block font-label text-label-sm text-light-on-surface truncate max-w-[220px]">${esc(entry.concept)}</span>
+      <span class="font-mono text-[11px] text-light-on-surface-variant">${esc(entry.id)}${entry.taskId ? ` · ${esc(entry.taskId)}` : ''}</span>
+    </td>
+    <td class="px-gutter-sm py-gutter-sm font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">${esc(entry.method)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.amountUsd)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.commissionUsd)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.ivaUsd)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.igtfUsd)}</td>
+    <td class="px-gutter-sm py-gutter-sm font-mono text-[12px] text-light-on-surface text-right whitespace-nowrap">${money(entry.totalUsd)}</td>
+    <td class="px-gutter-sm py-gutter-sm text-right">
+      <button type="button" data-action="delete-payment" data-id="${esc(entry.id)}" aria-label="Eliminar pago ${esc(entry.id)}" class="w-8 h-8 rounded-DEFAULT inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+      </button>
+    </td>
+  </tr>`;
+
+const renderLedger = () => {
+  if (!state.ledger.length) {
+    els.ledgerList.innerHTML = '<p class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Aún no hay pagos registrados. Usa el formulario o pídeselo al asistente: “registra un pago de $120 de la mudanza”.</p>';
+    return;
+  }
+  const rows = [...state.ledger].sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
+  els.ledgerList.innerHTML = `
+    <table class="w-full text-left">
+      <thead class="bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">
+        <tr>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm">Fecha</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm">Tarea</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm">Método</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Monto</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Comisión</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">IVA</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">IGTF</th>
+          <th class="px-gutter-sm py-gutter-xs font-label text-label-sm text-right">Total</th>
+          <th class="px-gutter-sm py-gutter-xs"><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>${rows.map(ledgerRow).join('')}</tbody>
+    </table>`;
+};
+
+const renderAccounting = () => {
+  const totals = ledgerTotals();
+  const average = totals.count ? totals.amount / totals.count : 0;
+  els.accountingKpis.innerHTML = [
+    kpiTemplate('Facturado', money(totals.amount), `${totals.count} ${totals.count === 1 ? 'pago registrado' : 'pagos registrados'}`),
+    kpiTemplate('Comisiones', money(totals.commission), `${state.pricing.commissionPct}% por tarea`),
+    kpiTemplate('IVA por pagar', money(totals.iva), `${state.pricing.ivaPct}% sobre la comisión`),
+    kpiTemplate('Ticket promedio', money(average), `IGTF acumulado ${money(totals.igtf)}`),
+  ].join('');
+  renderPaymentTasks();
+  renderLedger();
+};
+
+const exportLedgerCsv = () => {
+  if (!state.ledger.length) return null;
+  const header = ['ID', 'Fecha', 'Tarea', 'Concepto', 'Metodo', 'Monto USD', 'Comision USD', 'IVA USD', 'IGTF USD', 'Total USD', 'Tasa BCV', 'Comision %', 'IVA %', 'IGTF %'];
+  const rows = state.ledger.map((entry) => [
+    entry.id, entry.date, entry.taskId, entry.concept, entry.method,
+    entry.amountUsd, Number(entry.commissionUsd).toFixed(2), Number(entry.ivaUsd).toFixed(2),
+    Number(entry.igtfUsd).toFixed(2), Number(entry.totalUsd).toFixed(2), entry.rate,
+    entry.commissionPct, entry.ivaPct, entry.igtfPct,
+  ]);
+  const csv = [header, ...rows]
+    .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+  const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `resuelveya-contabilidad-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return link.download;
+};
+
+const accountingSummary = () => {
+  const totals = ledgerTotals();
+  if (!totals.count) {
+    return `Todavía no hay pagos registrados. Con la comisión actual de ${state.pricing.commissionPct}% y IVA de ${state.pricing.ivaPct}%, una tarea de $100 deja $${(100 * state.pricing.commissionPct / 100).toFixed(2)} de comisión y $${(100 * state.pricing.commissionPct / 100 * state.pricing.ivaPct / 100).toFixed(2)} de IVA.`;
+  }
+  return `Contabilidad (${totals.count} pagos): facturado ${money(totals.amount)} (${bs(totals.amount)}), comisiones ${money(totals.commission)}, IVA por pagar ${money(totals.iva)}, IGTF ${money(totals.igtf)}. Ticket promedio ${money(totals.amount / totals.count)}.`;
+};
+
 const render = () => {
+  els.adminEmail.textContent = state.admin.email;
   renderKpis();
   renderTasks();
   renderRate();
+  renderPricing();
+  renderAccounting();
 };
 
 /* ---------- Task actions ---------- */
@@ -369,6 +633,67 @@ const runTool = (name, args = {}) => {
     };
   }
 
+
+  if (name === 'configurar_tarifas') {
+    const next = { ...state.pricing };
+    if (Number(args.comision) >= 0) next.commissionPct = Math.min(60, Number(args.comision));
+    if (Number(args.iva) >= 0) next.ivaPct = Math.min(30, Number(args.iva));
+    if (Number(args.igtf) >= 0) next.igtfPct = Math.min(10, Number(args.igtf));
+    if (Number(args.minimo) > 0) next.minBudget = Math.round(Number(args.minimo));
+    if (['none', '0.5', '1', '5'].includes(args.redondeo)) next.rounding = args.redondeo;
+    state.pricing = next;
+    window.Store.savePricing(next);
+    renderPricing();
+    renderAccounting();
+    return {
+      ok: true,
+      message: `Tarifas actualizadas: comisión ${next.commissionPct}%, IVA ${next.ivaPct}%, IGTF ${next.igtfPct}%, mínimo $${next.minBudget}, redondeo ${next.rounding === 'none' ? 'sin redondeo' : next.rounding + ' USD'}.`,
+      data: next,
+    };
+  }
+
+  if (name === 'ajustar_precios') {
+    const pct = Number(args.porcentaje);
+    if (!Number.isFinite(pct) || pct === 0) {
+      return { ok: false, message: 'Indica un porcentaje distinto de cero, por ejemplo 10 o -5.' };
+    }
+    const scope = CATEGORIES.includes(args.categoria) ? args.categoria : 'all';
+    const { touched } = applyAdjustment(pct, scope);
+    if (!touched) return { ok: false, message: 'No hay tareas en ese alcance.' };
+    return {
+      ok: true,
+      message: `Ajusté ${touched} ${touched === 1 ? 'tarea' : 'tareas'} en ${pct > 0 ? '+' : ''}${pct}%${scope === 'all' ? '' : ` (${scope})`}.`,
+      data: { touched, scope, pct },
+    };
+  }
+
+  if (name === 'registrar_pago') {
+    const task = args.tarea ? matchTask(String(args.tarea)) : null;
+    const entry = addPayment({
+      taskId: task ? task.id : '',
+      amountUsd: args.monto,
+      method: args.metodo || 'Pago Móvil',
+      date: args.fecha,
+    });
+    if (!entry) return { ok: false, message: 'El monto debe ser mayor que cero.' };
+    return {
+      ok: true,
+      message: `Pago ${entry.id} registrado: ${money(entry.amountUsd)} por “${entry.concept}” (${entry.method}). Comisión ${money(entry.commissionUsd)}, IVA ${money(entry.ivaUsd)}, IGTF ${money(entry.igtfUsd)}, total al cliente ${money(entry.totalUsd)}.`,
+      data: entry,
+    };
+  }
+
+  if (name === 'reporte_contable') {
+    return { ok: true, message: accountingSummary() };
+  }
+
+  if (name === 'exportar_contabilidad') {
+    const fileName = exportLedgerCsv();
+    return fileName
+      ? { ok: true, message: `Generé el archivo ${fileName} con ${state.ledger.length} pagos.` }
+      : { ok: false, message: 'No hay pagos registrados para exportar.' };
+  }
+
   return { ok: false, message: `Herramienta desconocida: ${name}.` };
 };
 
@@ -451,6 +776,71 @@ const TOOLS = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'configurar_tarifas',
+      description: 'Ajusta la comisión, el IVA, el IGTF, el presupuesto mínimo o el redondeo de precios.',
+      parameters: {
+        type: 'object',
+        properties: {
+          comision: { type: 'number', description: 'Comisión de servicio en porcentaje (0-60)' },
+          iva: { type: 'number', description: 'IVA sobre la comisión en porcentaje (0-30)' },
+          igtf: { type: 'number', description: 'IGTF aplicado a pagos en divisa (0-10)' },
+          minimo: { type: 'number', description: 'Presupuesto mínimo por tarea en USD' },
+          redondeo: { type: 'string', enum: ['none', '0.5', '1', '5'], description: 'Paso de redondeo de precios' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'ajustar_precios',
+      description: 'Aplica un ajuste porcentual a los presupuestos de las tareas publicadas.',
+      parameters: {
+        type: 'object',
+        properties: {
+          porcentaje: { type: 'number', description: 'Variación a aplicar, por ejemplo 10 o -5' },
+          categoria: { type: 'string', enum: CATEGORIES, description: 'Categoría a ajustar; omitir para todas' },
+        },
+        required: ['porcentaje'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'registrar_pago',
+      description: 'Registra un pago recibido y calcula comisión, IVA e IGTF según las tarifas vigentes.',
+      parameters: {
+        type: 'object',
+        properties: {
+          monto: { type: 'number', description: 'Monto de la tarea en USD' },
+          tarea: { type: 'string', description: 'Id o título de la tarea' },
+          metodo: { type: 'string', description: 'Pago Móvil, Transferencia, Efectivo, Zelle o USDT' },
+          fecha: { type: 'string', description: 'Fecha ISO AAAA-MM-DD' },
+        },
+        required: ['monto'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'reporte_contable',
+      description: 'Devuelve facturado, comisiones, IVA, IGTF y ticket promedio.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'exportar_contabilidad',
+      description: 'Genera y descarga un CSV con todos los pagos registrados.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
 ];
 
 /* ---------- AI copilot: local brain ---------- */
@@ -509,6 +899,52 @@ const matchTask = (text) => {
 const localBrain = (text) => {
   const t = normalize(text);
   const numbers = extractNumbers(t);
+
+  if (/\b(contabilidad|facturad|facturacion|balance|cierre|ingresos|cuanto hemos|reporte contable)\b/.test(t)) {
+    return accountingSummary();
+  }
+
+  if (/\b(exporta|exportar|csv|descarga)\b/.test(t)) {
+    const fileName = exportLedgerCsv();
+    return fileName
+      ? `Generé ${fileName} con ${state.ledger.length} pagos registrados.`
+      : 'No hay pagos registrados para exportar todavía.';
+  }
+
+  if (/\b(registra|registrar|anota|anotar|cobra|cobro|ingresa)\b/.test(t) && numbers.length) {
+    const task = matchTask(text);
+    const method = /zelle/.test(t) ? 'Zelle'
+      : /usdt|cripto/.test(t) ? 'USDT'
+        : /efectivo/.test(t) ? 'Efectivo'
+          : /transferencia/.test(t) ? 'Transferencia'
+            : 'Pago Móvil';
+    const entry = addPayment({ taskId: task ? task.id : '', amountUsd: numbers[0], method });
+    return entry
+      ? `Pago ${entry.id} registrado: ${money(entry.amountUsd)}${task ? ` de “${task.title}”` : ''} por ${entry.method}. Comisión ${money(entry.commissionUsd)}, IVA ${money(entry.ivaUsd)}, IGTF ${money(entry.igtfUsd)}.`
+      : 'El monto debe ser mayor que cero.';
+  }
+
+  if (/\b(comision|iva|igtf|tarifa|minimo|redondeo)\b/.test(t)) {
+    const args = {};
+    const commission = t.match(/comision[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
+    const iva = t.match(/\biva\b[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
+    const igtf = t.match(/igtf[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
+    const minimum = t.match(/minimo[^0-9]{0,15}(\d+(?:[.,]\d+)?)/);
+    if (commission) args.comision = Number(commission[1].replace(',', '.'));
+    if (iva) args.iva = Number(iva[1].replace(',', '.'));
+    if (igtf) args.igtf = Number(igtf[1].replace(',', '.'));
+    if (minimum) args.minimo = Number(minimum[1].replace(',', '.'));
+    if (Object.keys(args).length) return runTool('configurar_tarifas', args).message;
+    return `Tarifas vigentes: comisión ${state.pricing.commissionPct}%, IVA ${state.pricing.ivaPct}%, IGTF ${state.pricing.igtfPct}%, mínimo $${state.pricing.minBudget}. Dime “comisión 12%” para cambiarla.`;
+  }
+
+  if (/\b(sube|sube|subir|aumenta|aumentar|baja|bajar|reduce|reducir|ajusta|ajustar|incrementa)\b/.test(t)
+    && (/\b(precios|tarifas)\b/.test(t) || (/\b(precio|tarifa|presupuestos?)\b/.test(t) && /%|todos|todas|general|masiv/.test(t)))) {
+    const magnitude = numbers.find((value) => value !== 0) || 10;
+    const pct = /\b(baja|bajar|reduce|reducir|descuento|menos)\b/.test(t) ? -magnitude : magnitude;
+    const category = CATEGORY_KEYWORDS.some(([pattern]) => pattern.test(t)) ? detectCategory(t) : 'all';
+    return runTool('ajustar_precios', { porcentaje: pct, categoria: category }).message;
+  }
 
   if (/\b(tasa|bcv|cambio)\b/.test(t)) {
     if (numbers.length) return runTool('actualizar_tasa', { tasa: numbers[0] }).message;
@@ -576,10 +1012,12 @@ const localBrain = (text) => {
 
 /* ---------- AI copilot: chat ---------- */
 
-const SYSTEM_PROMPT = `Eres el copiloto de ResuelveYa, un marketplace de tareas en Venezuela.
-Administras las tareas y la tasa BCV. Usa las herramientas para ejecutar cambios; nunca inventes que algo se hizo.
+const SYSTEM_PROMPT = `Eres el asistente de administración y contaduría de ResuelveYa, un marketplace de tareas en Venezuela.
+Operas como administrador (eliecerdepablos@gmail.com) y puedes gestionar tareas, precios, tasa BCV y contabilidad.
+Usa las herramientas para ejecutar cambios; nunca inventes que algo se hizo.
 Cuando falte el id de una tarea, llama listar_tareas primero.
 Responde en español de Venezuela, breve y concreto, confirmando qué cambió y mostrando montos en USD y Bs.
+Tarifas vigentes: comisión ${state.pricing.commissionPct}%, IVA ${state.pricing.ivaPct}% sobre la comisión, IGTF ${state.pricing.igtfPct}% en divisas, mínimo $${state.pricing.minBudget} por tarea.
 La tasa actual es Bs. ${rateText()} por USD.`;
 
 const renderChat = () => {
@@ -609,7 +1047,7 @@ const setBusy = (busy) => {
 
 const setModeLabel = () => {
   const { apiKey, model } = window.Store.getAiSettings();
-  els.aiMode.textContent = apiKey ? `IA conectada · ${model}` : 'Modo local · comandos en español';
+  els.aiMode.textContent = apiKey ? `IA conectada · ${model}` : 'Administración y contaduría · modo local';
 };
 
 const askLLM = async (text) => {
@@ -680,10 +1118,11 @@ const sendMessage = async (raw) => {
 };
 
 const SUGGESTIONS = [
-  'Publica una tarea de limpieza en Caracas por $70',
-  '¿Cuántas tareas hay?',
-  'Actualiza la tasa a 950',
-  'Elimina la tarea de la mudanza',
+  'Registra un pago de $120 de la mudanza',
+  '¿Cuánto hemos facturado?',
+  'Sube los precios 10%',
+  'Comisión 12% e IVA 16%',
+  'Exporta la contabilidad',
 ];
 
 const renderSuggestions = () => {
@@ -790,6 +1229,72 @@ els.aiForm.addEventListener('submit', (event) => {
   showToast(els.aiForm.elements.apiKey.value.trim() ? 'Copiloto conectado al modelo.' : 'Copiloto en modo local.');
 });
 
+
+/* ---------- Pricing & accounting events ---------- */
+
+els.pricingForm.addEventListener('submit', savePricingFromForm);
+els.simUsd.addEventListener('input', renderSimulator);
+
+els.adjustBtn.addEventListener('click', () => {
+  const pct = Number(els.adjustPct.value);
+  if (!Number.isFinite(pct) || pct === 0) {
+    showToast('Indica una variación distinta de cero');
+    return;
+  }
+  const scope = els.adjustScope.value;
+  const { touched } = applyAdjustment(pct, scope);
+  showToast(`${touched} ${touched === 1 ? 'tarea ajustada' : 'tareas ajustadas'} (${pct > 0 ? '+' : ''}${pct}%)`);
+  logSystem(`Precios ajustados ${pct > 0 ? '+' : ''}${pct}% · ${scope === 'all' ? 'todas las categorías' : scope} · ${touched} tareas`);
+});
+
+els.categoryPrices.addEventListener('change', (event) => {
+  const input = event.target.closest('[data-price-min], [data-price-max]');
+  if (!input) return;
+  const category = input.dataset.priceMin || input.dataset.priceMax;
+  const limits = { ...(state.pricing.categories[category] || { min: 0, max: 0 }) };
+  const value = Math.max(0, Math.round(Number(input.value) || 0));
+  if (input.dataset.priceMin) limits.min = value;
+  else limits.max = value;
+  if (limits.max < limits.min) limits.max = limits.min;
+  state.pricing.categories[category] = limits;
+  window.Store.savePricing(state.pricing);
+  renderPricing();
+  showToast(`Topes de ${category}: ${money(limits.min)}–${money(limits.max)}`);
+});
+
+els.paymentForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const entry = addPayment({
+    taskId: els.paymentTask.value,
+    amountUsd: els.paymentAmount.value,
+    method: els.paymentMethod.value,
+    date: els.paymentDate.value || undefined,
+  });
+  if (!entry) {
+    showToast('Indica un monto mayor que cero');
+    return;
+  }
+  els.paymentAmount.value = '';
+  showToast(`Pago ${entry.id} registrado · comisión ${money(entry.commissionUsd)}`);
+  logSystem(`Pago ${entry.id} registrado por ${money(entry.amountUsd)} (${entry.method})`);
+});
+
+els.ledgerList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-action="delete-payment"]');
+  if (!button) return;
+  state.ledger = state.ledger.filter((item) => item.id !== button.dataset.id);
+  window.Store.saveLedger(state.ledger);
+  renderAccounting();
+  showToast(`Pago ${button.dataset.id} eliminado`);
+});
+
+els.exportLedger.addEventListener('click', () => {
+  const name = exportLedgerCsv();
+  showToast(name ? `Archivo generado: ${name}` : 'Registra un pago antes de exportar');
+});
+
+els.paymentDate.value = new Date().toISOString().slice(0, 10);
+
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   if (!els.taskModal.hidden) closeTaskModal();
@@ -803,7 +1308,7 @@ window.addEventListener('storage', (event) => {
 
 state.chat.push({
   role: 'assistant',
-  content: '¡Hola! Soy el copiloto de ResuelveYa. Puedo publicar, editar y eliminar tareas, y actualizar la tasa BCV. ¿Qué hacemos hoy?',
+  content: 'Hola. Soy el asistente de administración y contaduría de ResuelveYa. Gestiono tareas, precios, tasa BCV y el libro de pagos. ¿Qué revisamos hoy?',
 });
 
 render();
