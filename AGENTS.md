@@ -52,7 +52,8 @@ Open http://localhost:12000 (exposed as the port 12000 work host).
 ## Asistente: memoria y proveedor
 
 - Servir con `python3 server.py` (no `python3 -m http.server`): además de los archivos estáticos expone `GET /api/health` y `POST /api/assistant`, que hace de proxy hacia Ollama.
-- La clave de Ollama vive solo en el entorno del servidor. Nombres aceptados: `OLLAMA_API_KEY`, `MULTY_OLLAMA_API_KEY`, `MULTY_API_KEY`, `OLLAMA_CLOUD_API_KEY`, `OLLAMA_KEY`. Opcionales: `OLLAMA_BASE_URL` (por defecto `https://ollama.com`) y `OLLAMA_MODEL` (por defecto `llama3.2`).
+- La clave de Ollama vive solo en el entorno del servidor. Nombres aceptados: `OLLAMA_API_KEY`, `MULTY_OLLAMA_API_KEY`, `MULTY_API_KEY`, `OLLAMA_CLOUD_API_KEY`, `OLLAMA_KEY`; si no hay variable se lee el archivo `OLLAMA_KEY_FILE` (por defecto `/tmp/ollama_key`, fuera del repo). Opcionales: `OLLAMA_BASE_URL` (por defecto `https://ollama.com`) y `OLLAMA_MODEL` (por defecto `gpt-oss:20b`).
+- El proxy reenvía `tools`, así que el modelo puede ejecutar las mismas herramientas que OpenAI; `admin.js` corre el bucle de tool calls y devuelve los resultados. Los errores 401/402/429 se traducen a mensajes claros y `/api/health` expone `lastError` para mostrarlo en Ajustes.
 - Nunca mover la clave al navegador: `admin.js` solo llama a `/api/assistant`. El proxy limita a 30 solicitudes por IP cada 10 minutos y recorta mensajes largos.
 - Sin clave el proxy responde 503 y el copiloto cae al motor local de comandos; la UI lo indica en Ajustes.
 - Memoria en `Store.getMemory()` (`memory.facts` y `memory.chat`, localStorage): los hechos se guardan con “recuerda que …”, se recuperan por coincidencia de palabras y se inyectan en el prompt del sistema; el historial se restaura al recargar. Se administra desde el botón 🧠 del panel y con “olvida …”.

@@ -22,7 +22,9 @@ KEY_NAMES = (
     "OLLAMA_KEY",
 )
 DEFAULT_BASE = os.environ.get("OLLAMA_BASE_URL", "https://ollama.com").rstrip("/")
-DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2")
+DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "gpt-oss:20b")
+KEY_FILE = os.environ.get("OLLAMA_KEY_FILE", "/tmp/ollama_key")
+LAST_ERROR = {"message": ""}
 MAX_MESSAGES = 24
 MAX_CHARS = 4000
 WINDOW_SECONDS = 600
@@ -46,7 +48,24 @@ def find_key():
         value = os.environ.get(name, "").strip()
         if value:
             return value, name
+    try:
+        with open(KEY_FILE, encoding="utf-8") as handle:
+            value = handle.read().strip()
+        if value:
+            return value, f"archivo {KEY_FILE}"
+    except OSError:
+        pass
     return "", ""
+
+
+def friendly_error(status, detail):
+    if status == 402:
+        return "La cuenta de Ollama no tiene créditos ni suscripción activa. Recarga en ollama.com/plans o usa otro proveedor."
+    if status == 401:
+        return "La clave de Ollama fue rechazada. Revisa el secreto OLLAMA_API_KEY."
+    if status == 429:
+        return "Ollama está limitando las solicitudes. Intenta de nuevo en un minuto."
+    return f"Ollama respondió {status}: {detail}"
 
 
 def ollama_chat(payload):
@@ -68,6 +87,8 @@ def ollama_chat(payload):
         "messages": messages,
         "stream": False,
     }
+    if isinstance(payload.get("tools"), list) and payload["tools"]:
+        body["tools"] = payload["tools"][:20]
     request = urllib.request.Request(
         f"{base}/api/chat",
         data=json.dumps(body).encode("utf-8"),
@@ -81,14 +102,16 @@ def ollama_chat(payload):
             data = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", "replace")[:300]
-        return None, f"Ollama respondió {error.code}: {detail}"
+        return None, friendly_error(error.code, detail)
     except Exception as error:  # noqa: BLE001 - surfaced to the UI
         return None, f"No se pudo contactar a Ollama: {error}"
 
-    reply = (data.get("message") or {}).get("content") or data.get("response") or ""
-    if not reply.strip():
+    message = data.get("message") or {}
+    content = message.get("content") or data.get("response") or ""
+    calls = message.get("tool_calls") or []
+    if not content.strip() and not calls:
         return None, "Ollama devolvió una respuesta vacía."
-    return reply.strip(), None
+    return {"content": content.strip(), "tool_calls": calls}, None
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -122,6 +145,7 @@ class Handler(SimpleHTTPRequestHandler):
                 "baseUrl": base,
                 "model": os.environ.get("OLLAMA_MODEL", DEFAULT_MODEL),
                 "keyName": name,
+                "lastError": LAST_ERROR["message"],
             })
             return
         super().do_GET()
@@ -142,9 +166,14 @@ class Handler(SimpleHTTPRequestHandler):
 
         reply, error = ollama_chat(payload)
         if error:
+            LAST_ERROR["message"] = error
             self.send_json({"error": error}, 503)
             return
-        self.send_json({"reply": reply})
+        LAST_ERROR["message"] = ""
+        self.send_json({
+            "reply": reply["content"],
+            "tool_calls": reply["tool_calls"],
+        })
 
 
 if __name__ == "__main__":

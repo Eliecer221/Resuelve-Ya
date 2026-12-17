@@ -1296,11 +1296,11 @@ const resolveProvider = () => {
 };
 
 const setModeLabel = () => {
-  const { model } = window.Store.getAiSettings();
+  const { model, serverModel } = window.Store.getAiSettings();
   const provider = resolveProvider();
   const facts = window.Store.getMemory().facts.length;
   const label = provider === 'server'
-    ? `Ollama · ${model || state.server.model || 'modelo del servidor'}`
+    ? `Ollama · ${serverModel || state.server.model || 'modelo del servidor'}`
     : provider === 'openai'
       ? `IA conectada · ${model}`
       : 'Administración y contaduría · modo local';
@@ -1317,35 +1317,60 @@ const checkServer = async () => {
       configured: Boolean(data.configured),
       model: data.model || '',
       baseUrl: data.baseUrl || '',
+      lastError: data.lastError || '',
     };
   } catch {
     state.server = { configured: false, model: '', baseUrl: '' };
   }
   if (els.aiServerStatus) {
-    els.aiServerStatus.textContent = state.server.configured
-      ? `Servidor de IA disponible: ${state.server.baseUrl} · modelo ${state.server.model}.`
-      : 'El servidor de IA no está disponible todavía. El copiloto sigue funcionando con el motor local.';
+    els.aiServerStatus.textContent = !state.server.configured
+      ? 'El servidor de IA no está disponible todavía. El copiloto sigue funcionando con el motor local.'
+      : state.server.lastError
+        ? `Servidor conectado (${state.server.baseUrl} · ${state.server.model}), pero la última llamada falló: ${state.server.lastError}`
+        : `Servidor de IA disponible: ${state.server.baseUrl} · modelo ${state.server.model}.`;
   }
   setModeLabel();
 };
 
 const askServer = async (text) => {
   const { serverModel } = window.Store.getAiSettings();
-  const response = await fetch('/api/assistant', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: serverModel || state.server.model || undefined,
-      messages: [
-        { role: 'system', content: systemPrompt(text) },
-        ...historyMessages(),
-        { role: 'user', content: text },
-      ],
-    }),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.reply) throw new Error(data.error || `el servidor respondió ${response.status}`);
-  return data.reply;
+  const model = serverModel || state.server.model || undefined;
+  const messages = [
+    { role: 'system', content: systemPrompt(text) },
+    ...historyMessages(),
+    { role: 'user', content: text },
+  ];
+
+  for (let step = 0; step < 3; step += 1) {
+    const response = await fetch('/api/assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages, tools: TOOLS }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `el servidor respondió ${response.status}`);
+
+    const calls = data.tool_calls || [];
+    if (!calls.length) return data.reply || 'Listo.';
+
+    messages.push({ role: 'assistant', content: data.reply || '', tool_calls: calls });
+    calls.forEach((call) => {
+      const name = (call.function && call.function.name) || '';
+      let args = (call.function && call.function.arguments) || {};
+      if (typeof args === 'string') {
+        try {
+          args = JSON.parse(args);
+        } catch {
+          args = {};
+        }
+      }
+      const result = runTool(name, args);
+      logSystem(result.message);
+      messages.push({ role: 'tool', content: JSON.stringify(result) });
+    });
+  }
+
+  return 'No pude completar la operación. Intenta con una instrucción más concreta.';
 };
 
 const askLLM = async (text) => {
