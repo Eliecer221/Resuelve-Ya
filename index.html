@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResuelveYa — Explorar tareas en Venezuela</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    /** @type {import('tailwindcss').Config} */
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#15803D',
+            'on-success': '#FFFFFF',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#B45309',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'light-primary': '#1E40AF',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#DDE1FF',
+            'light-on-primary-container': '#001453',
+            'light-secondary': '#BE0037',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFDADA',
+            'light-on-secondary-container': '#40000C',
+            'light-tertiary': '#0F766E',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#CCFBF1',
+            'light-on-tertiary-container': '#134E4A',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#410002',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#191C1E',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#D8DADC',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F2F4F6',
+            'light-surface-container': '#ECEEF0',
+            'light-surface-container-high': '#E6E8EA',
+            'light-surface-container-highest': '#E0E3E5',
+            'light-on-surface': '#191C1E',
+            'light-surface-variant': '#E1E1F2',
+            'light-on-surface-variant': '#444653',
+            'light-outline': '#757684',
+            'light-outline-variant': '#C4C5D5',
+            'light-inverse-surface': '#2D3133',
+            'light-inverse-on-surface': '#EFF1F3',
+            'dark-primary': '#B8C4FF',
+            'dark-on-primary': '#002584',
+            'dark-primary-container': '#1E40AF',
+            'dark-on-primary-container': '#DDE1FF',
+            'dark-secondary': '#FFB3B6',
+            'dark-on-secondary': '#68001A',
+            'dark-secondary-container': '#920028',
+            'dark-on-secondary-container': '#FFDADA',
+            'dark-tertiary': '#5EEAD4',
+            'dark-on-tertiary': '#042F2E',
+            'dark-tertiary-container': '#115E59',
+            'dark-on-tertiary-container': '#CCFBF1',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#101415',
+            'dark-on-background': '#E0E3E5',
+            'dark-surface': '#101415',
+            'dark-surface-dim': '#101415',
+            'dark-surface-bright': '#363A3B',
+            'dark-surface-container-lowest': '#0B0F10',
+            'dark-surface-container-low': '#191C1E',
+            'dark-surface-container': '#1D2022',
+            'dark-surface-container-high': '#272A2C',
+            'dark-surface-container-highest': '#323537',
+            'dark-on-surface': '#E0E3E5',
+            'dark-surface-variant': '#444653',
+            'dark-on-surface-variant': '#C4C5D5',
+            'dark-outline': '#8E909F',
+            'dark-outline-variant': '#444653',
+            'dark-inverse-surface': '#E0E3E5',
+            'dark-inverse-on-surface': '#2D3133',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '10px',
+            'md': '10px',
+            'lg': '14px',
+            'xl': '18px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Sora"', 'sans-serif'],
+            'headline': ['"Sora"', 'sans-serif'],
+            'title': ['"Sora"', 'sans-serif'],
+            'body': ['"Source Sans 3"', 'sans-serif'],
+            'label': ['"Source Sans 3"', 'sans-serif'],
+            'mono': ['"Roboto Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '200ms',
+            'surface-exit': '150ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'surface-enter': '0ms',
+            'surface-exit': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    main[id], section[id] { scroll-margin-top: 160px; }
+    .task-card { min-height: 190px; }
+    .task-card[aria-pressed="true"] { border-color: #1E40AF; background-color: #F4F5FF; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navigation Shell -->
+  <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b-[1.5px] border-light-outline-variant">
+    <div class="max-w-[1360px] mx-auto px-page-margin h-[68px] flex items-center justify-between gap-gutter-lg">
+      <!-- Brand + Primary Nav -->
+      <div class="flex items-center gap-gutter-xl">
+        <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+          <span class="w-9 h-9 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+          </span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tracking-tight">ResuelveYa</span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#explorar" aria-current="page" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-gutter-xs">
+            <span data-design-text-token="label-lg">Explorar tareas</span>
+          </a>
+          <a href="#como-funciona" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Cómo funciona</span>
+          </a>
+          <a href="#categorias" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface py-gutter-xs transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Categorías</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-gutter-md">
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-transparent text-light-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span data-design-text-token="label-lg">Entrar</span>
+        </button>
+
+        <button id="btn-post-task" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_circle</span>
+          <span data-design-text-token="label-lg">Publicar tarea</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="border-t border-light-outline-variant/60 bg-light-surface-container-low">
+      <div class="max-w-[1360px] mx-auto px-page-margin py-gutter-md flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+        <!-- Search Input -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-gutter-sm flex-1 max-w-2xl">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="flex-1 min-w-[220px]">
+            <span data-design-text-token="label-md" class="sr-only font-label text-label-md">Buscar tareas</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-input" type="search" placeholder="Buscar plomería, fletes, diseño, limpieza..." class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/75 focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </div>
+          </label>
+
+          <label class="shrink-0">
+            <span class="sr-only">Categoría</span>
+            <select id="category-filter" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <option value="all">Todas las categorías</option>
+              <option value="Hogar y reparaciones">Hogar y reparaciones</option>
+              <option value="Fletes y mudanzas">Fletes y mudanzas</option>
+              <option value="Digital y diseño">Digital y diseño</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Clases y asesorías">Clases y asesorías</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- City Quick Filter Chips -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filtrar por ciudad">
+          <button data-city="all" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="city-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-8 rounded-full border-[1.5px] border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-md">Toda Venezuela</span>
+          </button>
+          <button data-city="Caracas" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="city-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-8 rounded-full border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-md">Caracas</span>
+          </button>
+          <button data-city="Valencia" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="city-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-8 rounded-full border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-md">Valencia</span>
+          </button>
+          <button data-city="Maracaibo" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="city-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-8 rounded-full border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-md">Maracaibo</span>
+          </button>
+          <button data-city="Remoto" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="city-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs min-h-8 rounded-full border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">laptop_mac</span>
+            <span data-design-text-token="label-md">Remoto</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Marketplace Split View -->
+  <main id="explorar" class="flex-1 max-w-[1360px] w-full mx-auto px-page-margin py-gutter-lg">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left Column: 2-Column Task Feed (7 cols) -->
+      <section aria-label="Listado de tareas disponibles" class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <!-- Feed Header -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Tareas disponibles</h1>
+            <p id="task-count-label" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Mostrando 6 tareas activas en Venezuela</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <label for="sort-select" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Ordenar:</label>
+            <select id="sort-select" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-xs font-label text-label-md text-light-on-surface focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <option value="recent">Más recientes</option>
+              <option value="budget_desc">Mayor presupuesto</option>
+              <option value="offers_asc">Menos ofertas</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2-Column Card Grid -->
+        <div id="task-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+          <!-- Cards populated and interactive via JS -->
+        </div>
+
+        <!-- Empty State (hidden by default) -->
+        <div id="empty-state" hidden class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">search_off</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">No hay tareas con esos filtros</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-md">Prueba seleccionando otra ciudad o limpiando el buscador para ver más oportunidades.</p>
+          <button id="reset-filters-btn" type="button" class="mt-gutter-xs px-gutter-md py-gutter-sm rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Ver todas las tareas</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Fixed/Sticky Task Detail Drawer (5 cols) -->
+      <aside aria-label="Detalle de la tarea seleccionada" class="lg:col-span-5 lg:sticky lg:top-[156px]">
+        <div id="task-detail-panel" class="rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Populated dynamically from selected task -->
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- How it works -->
+    <section id="como-funciona" aria-labelledby="como-funciona-title" class="mt-section rounded-lg border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+      <h2 id="como-funciona-title" class="font-headline text-headline-md text-light-on-surface">¿Cómo funciona?</h2>
+      <ol class="mt-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-gutter-md list-none p-0">
+        <li class="flex gap-gutter-sm items-start">
+          <span class="w-8 h-8 shrink-0 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-mono text-mono-md">1</span>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface">Publica tu tarea</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Describe el trabajo, tu zona y el presupuesto sugerido en menos de dos minutos.</p>
+          </div>
+        </li>
+        <li class="flex gap-gutter-sm items-start">
+          <span class="w-8 h-8 shrink-0 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-mono text-mono-md">2</span>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface">Recibe ofertas</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Compara presupuestos, reputación y disponibilidad de resolvers verificados.</p>
+          </div>
+        </li>
+        <li class="flex gap-gutter-sm items-start">
+          <span class="w-8 h-8 shrink-0 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-mono text-mono-md">3</span>
+          <div>
+            <h3 class="font-title text-title-md text-light-on-surface">Paga protegido</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">El pago se libera cuando confirmas que la tarea quedó resuelta.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Categories -->
+    <section id="categorias" aria-labelledby="categorias-title" class="mt-section">
+      <div class="flex items-end justify-between gap-gutter-md">
+        <h2 id="categorias-title" class="font-headline text-headline-md text-light-on-surface">Explora por categoría</h2>
+        <button id="categories-all-btn" type="button" class="font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">Ver todas</button>
+      </div>
+      <div id="category-grid" class="mt-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Inline Post Task Modal (triggered by Publicar tarea) -->
+  <div id="post-task-modal" hidden class="fixed inset-0 z-50 bg-light-on-surface/50 flex items-center justify-center p-gutter-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 id="modal-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Publicar una tarea</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Describe lo que necesitas y recibe ofertas en minutos.</p>
+        </div>
+        <button id="modal-close-btn" type="button" aria-label="Cerrar" class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="post-task-form" class="flex flex-col gap-gutter-md" novalidate>
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Título de la tarea</span>
+          <input name="title" required maxlength="80" placeholder="Ej: Reparar fuga en lavaplatos" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Categoría</span>
+            <select name="category" required class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <option value="Hogar y reparaciones">Hogar y reparaciones</option>
+              <option value="Fletes y mudanzas">Fletes y mudanzas</option>
+              <option value="Digital y diseño">Digital y diseño</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Clases y asesorías">Clases y asesorías</option>
+            </select>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ciudad</span>
+            <select name="city" required class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <option value="Caracas">Caracas</option>
+              <option value="Valencia">Valencia</option>
+              <option value="Maracaibo">Maracaibo</option>
+              <option value="Remoto">Remoto</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Presupuesto mínimo (USD)</span>
+            <input name="budgetMin" type="number" min="1" step="1" required placeholder="40" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Presupuesto máximo (USD)</span>
+            <input name="budgetMax" type="number" min="1" step="1" required placeholder="80" class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Descripción</span>
+          <textarea name="description" required rows="4" maxlength="400" placeholder="Detalla el trabajo, materiales y horarios disponibles." class="w-full rounded-DEFAULT border-[1.5px] border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md resize-none focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></textarea>
+        </label>
+
+        <p id="form-error" hidden class="font-body text-body-md text-light-error"></p>
+
+        <div class="flex flex-col sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-xs">
+          <button id="modal-cancel-btn" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT border-[1.5px] border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span data-design-text-token="label-lg">Cancelar</span>
+          </button>
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm min-h-[40px] rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            <span data-design-text-token="label-lg">Publicar tarea</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" hidden role="status" aria-live="polite" class="fixed bottom-gutter-lg left-1/2 -translate-x-1/2 z-50 max-w-[92vw] rounded-DEFAULT bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-gutter-md font-label text-label-lg shadow-2xl flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
