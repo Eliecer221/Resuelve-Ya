@@ -1,121 +1,18 @@
-const CATEGORY_STYLES = {
-  'Hogar y reparaciones': { badge: 'bg-light-primary-container text-light-on-primary-container', icon: 'home_repair_service' },
-  'Fletes y mudanzas': { badge: 'bg-warning-container text-on-warning-container', icon: 'local_shipping' },
-  'Digital y diseño': { badge: 'bg-light-tertiary-container text-light-on-tertiary-container', icon: 'palette' },
-  'Limpieza': { badge: 'bg-success-container text-on-success-container', icon: 'cleaning_services' },
-  'Clases y asesorías': { badge: 'bg-light-secondary-container text-light-on-secondary-container', icon: 'school' },
-};
-
-const TASKS = [
-  {
-    id: 't-101',
-    title: 'Reparar fuga en lavaplatos y cambiar sifón',
-    category: 'Hogar y reparaciones',
-    city: 'Caracas',
-    zone: 'Chacao',
-    budgetMin: 45,
-    budgetMax: 60,
-    offers: 3,
-    postedMinutes: 12,
-    urgent: true,
-    description: 'La tubería bajo el lavaplatos gotea desde hace dos días y el sifón está agrietado. Necesito diagnóstico y cambio de pieza. El repuesto lo puedo comprar yo si me indican el modelo.',
-    client: { name: 'María Fernanda Rojas', rating: 4.9, tasks: 18 },
-    skills: ['Plomería', 'Repuestos', 'Visita a domicilio'],
-    payments: ['Pago Móvil', 'Efectivo'],
-  },
-  {
-    id: 't-102',
-    title: 'Mudanza de apartamento de 2 habitaciones',
-    category: 'Fletes y mudanzas',
-    city: 'Valencia',
-    zone: 'Naguanagua',
-    budgetMin: 120,
-    budgetMax: 180,
-    offers: 5,
-    postedMinutes: 40,
-    urgent: false,
-    description: 'Mudanza el sábado desde Naguanagua hasta San Diego. Incluye nevera, lavadora, dos camas y unos 20 cestos. El edificio de destino tiene ascensor; el de origen no.',
-    client: { name: 'Carlos Andrés Pérez', rating: 4.7, tasks: 6 },
-    skills: ['Camión 350', '2 ayudantes', 'Embalaje básico'],
-    payments: ['Zelle', 'Pago Móvil'],
-  },
-  {
-    id: 't-103',
-    title: 'Diseño de logo y manual de marca para cafetería',
-    category: 'Digital y diseño',
-    city: 'Remoto',
-    zone: '100% remoto',
-    budgetMin: 80,
-    budgetMax: 150,
-    offers: 7,
-    postedMinutes: 65,
-    urgent: false,
-    description: 'Abrimos una cafetería de especialidad en Barquisimeto y necesitamos identidad visual: logo principal, versión monocromática, paleta y tipografías. Entrega en AI, SVG y PNG.',
-    client: { name: 'Andrea Linares', rating: 5.0, tasks: 11 },
-    skills: ['Branding', 'Illustrator', 'Manual de marca'],
-    payments: ['Zelle', 'Binance USDT'],
-  },
-  {
-    id: 't-104',
-    title: 'Limpieza profunda de apartamento tras remodelación',
-    category: 'Limpieza',
-    city: 'Maracaibo',
-    zone: 'Bella Vista',
-    budgetMin: 60,
-    budgetMax: 90,
-    offers: 1,
-    postedMinutes: 120,
-    urgent: true,
-    description: 'Apartamento de 95 m² con polvo de obra en pisos, ventanas y closets. Se necesita limpieza profunda con equipo propio. Hay agua y electricidad disponibles en el sitio.',
-    client: { name: 'José Gregorio Urdaneta', rating: 4.6, tasks: 4 },
-    skills: ['Limpieza profunda', 'Ventanas', 'Equipo propio'],
-    payments: ['Pago Móvil', 'Efectivo'],
-  },
-  {
-    id: 't-105',
-    title: 'Clases de inglés conversacional (8 sesiones)',
-    category: 'Clases y asesorías',
-    city: 'Remoto',
-    zone: 'Online · Zoom',
-    budgetMin: 70,
-    budgetMax: 100,
-    offers: 2,
-    postedMinutes: 180,
-    urgent: false,
-    description: 'Busco profesor para ocho sesiones de conversación de una hora, dos veces por semana. Nivel intermedio, enfocado en inglés para entrevistas de trabajo en tecnología.',
-    client: { name: 'Luisana Méndez', rating: 4.8, tasks: 9 },
-    skills: ['Inglés B2+', 'Clases online', 'Entrevistas'],
-    payments: ['Zelle', 'Pago Móvil'],
-  },
-  {
-    id: 't-106',
-    title: 'Instalar aire acondicionado split de 12.000 BTU',
-    category: 'Hogar y reparaciones',
-    city: 'Caracas',
-    zone: 'El Paraíso',
-    budgetMin: 90,
-    budgetMax: 130,
-    offers: 4,
-    postedMinutes: 300,
-    urgent: false,
-    description: 'El equipo ya está comprado y en el sitio. Requiere instalación completa: soporte, tubería de 3 metros, vacío y prueba de funcionamiento. Pared de bloque en tercer piso sin ascensor.',
-    client: { name: 'Rafael Blanco', rating: 4.5, tasks: 3 },
-    skills: ['Refrigeración', 'Instalación split', 'Certificado'],
-    payments: ['Efectivo', 'Pago Móvil'],
-  },
-];
+const storedTasks = window.Store.getTasks();
+const storedRate = window.Store.getRate();
 
 const state = {
   search: '',
   category: 'all',
   city: 'all',
   sort: 'recent',
-  selectedId: TASKS[0].id,
+  selectedId: storedTasks[0] ? storedTasks[0].id : null,
   saved: new Set(),
   offerOpen: false,
-  tasks: [...TASKS],
-  rate: 939.9151,
-  rateDate: '2026-12-17',
+  tasks: storedTasks,
+  rate: storedRate.value,
+  rateDate: storedRate.date,
+  rateSource: storedRate.source,
 };
 
 const els = {
@@ -287,7 +184,7 @@ const detailTemplate = (task) => {
         ${task.payments.map((payment) => `<span class="px-gutter-sm py-[2px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">${escapeHtml(payment)}</span>`).join('')}
       </div>
       <p class="font-label text-label-sm text-light-on-surface-variant border-t border-light-outline-variant/60 pt-gutter-xs">
-        Tasa BCV ${formatRateDate()}: ${formatRate()} Bs. por USD
+        ${state.rateSource === 'manual' ? 'Tasa aplicada' : 'Tasa BCV'} ${formatRateDate()}: ${formatRate()} Bs. por USD
       </p>
     </div>
 
@@ -516,6 +413,7 @@ els.detail.addEventListener('submit', (event) => {
   }
 
   task.offers += 1;
+  window.Store.saveTasks(state.tasks);
   state.offerOpen = false;
   render();
   showToast(`Oferta de $${amount} USD (${formatBs(amount)}) enviada a ${task.client.name.split(' ')[0]}.`);
@@ -584,7 +482,7 @@ els.form.addEventListener('submit', (event) => {
   }
 
   const task = {
-    id: `t-${Date.now()}`,
+    id: window.Store.nextTaskId(state.tasks),
     title,
     category: data.get('category'),
     city: data.get('city'),
@@ -601,6 +499,7 @@ els.form.addEventListener('submit', (event) => {
   };
 
   state.tasks.unshift(task);
+  window.Store.saveTasks(state.tasks);
   state.selectedId = task.id;
   state.search = '';
   state.category = 'all';
@@ -621,14 +520,30 @@ const loadBcvRate = async () => {
     if (!response.ok) return;
     const data = await response.json();
     if (!(Number(data.promedio) > 0)) return;
+    if (window.Store.getRate().source === 'manual') return;
     state.rate = Number(data.promedio);
     state.rateDate = data.fechaActualizacion || state.rateDate;
+    window.Store.saveRate(state.rate, state.rateDate, 'bcv');
     if (!state.offerOpen) render();
     updateModalBsHint();
   } catch {
     // API unreachable: keep the bundled BCV rate
   }
 };
+
+const syncFromStore = () => {
+  state.tasks = window.Store.getTasks();
+  const rate = window.Store.getRate();
+  state.rate = rate.value;
+  state.rateDate = rate.date;
+  state.rateSource = rate.source;
+  render();
+};
+
+window.addEventListener('resuelveya:change', syncFromStore);
+window.addEventListener('storage', (event) => {
+  if (event.key === 'resuelveya.state.v1') syncFromStore();
+});
 
 render();
 loadBcvRate();
